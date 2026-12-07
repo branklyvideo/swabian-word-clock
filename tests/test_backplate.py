@@ -80,3 +80,16 @@ def test_test_plate():
     assert r.get("viewBox") == "6.75 " + r.get("viewBox").split(" ", 1)[1]
     ticks = sorted(round(float(e.get("x1")), 2) for e in r.iter() if "led-tick" in (e.get("class") or ""))
     assert ticks == sorted(round(l.x, 2) for l in build_leds(region=TEST_REGION))
+
+
+def test_wire_holes_clear_of_strips():
+    for kw in ({}, {"region": TEST_REGION}):
+        r = _root(**kw)
+        strips = [(float(e.get("x")), float(e.get("y")), float(e.get("x")) + float(e.get("width")),
+                   float(e.get("y")) + float(e.get("height"))) for e in _by_class(r, "score strip")]
+        for c in _by_class(r, "cut wire"):
+            cx, cy, rad = float(c.get("cx")), float(c.get("cy")), float(c.get("r"))
+            for x0, y0, x1, y1 in strips:
+                dx = max(x0 - cx, 0, cx - x1)
+                dy = max(y0 - cy, 0, cy - y1)
+                assert (dx * dx + dy * dy) ** 0.5 > rad

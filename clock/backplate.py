@@ -73,7 +73,7 @@ def backplate_svg(d: Dims = DEFAULT, region: Region | None = None) -> str:
         out += [_circle("cut post", x, y, d.plate_hole_d) for x, y in POSTS]
     for row in rows:
         yc = d.row_center_y(row["row"])
-        out += [_circle("cut wire", x, yc, wire_d) for x in wire_xs]
+        out += [_circle("cut wire", x, yc + d.strip_w / 2 + 3.5, wire_d) for x in wire_xs]
     if region is None:
         out += [_circle("cut dot", x, y, 6.0) for x, y in dot_centers(d).values()]
         out += [_keyhole(x, y) for x, y in KEYHOLES]
