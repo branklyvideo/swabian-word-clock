@@ -46,7 +46,12 @@ places it.
 2. Answer **Yes** to "multi-part object".
 3. Assign the black part to the black-PLA tool and the white part to the white-PLA tool.
 4. Use a textured or satin sheet, 0.2 mm layers, no supports.
-5. Turn the wipe tower on.
+5. Turn the wipe tower **off** and **ooze prevention on**, for the test piece and the full
+   face. A 350 mm part leaves no room for a tower on the XL's 360 mm bed.
+
+Seen from the top in PrusaSlicer the letters look mirrored. That is correct: the face is
+printed face-down, so they read normally from the bottom view and from the front of the
+finished clock.
 
 ## 3. Laser (LightBurn)
 
@@ -58,11 +63,12 @@ The SVG is drawn from the LED side. The full plate is 343.5 mm square.
 
 What is on the plate:
 
-- Wire holes in the side channels, just below each strip end.
+- Wire holes in the side channels, just below each row's strip level.
 - Four Ø6 holes for the corner-dot LEDs.
 - Two keyholes in the top margin, 120 mm apart.
-- Four post holes for M3 screws. They go into heat-set inserts (Ø4.0 holes, 6 mm deep) in
-  the case posts.
+- Seven post holes (Ø3.4) for M3 x 8 screws: four in the margins and three inside the grid
+  at (162.5, 225), (150, 275) and (312.5, 50) mm. They go into M3 heat-set inserts (Ø4.0
+  holes, 6 mm deep) in the case posts. The test plate has no posts: tape or clamp it on.
 - Scored (blue) strip outlines with ticks at each LED centre and an arrow for the data
   direction.
 
@@ -82,14 +88,35 @@ last four LEDs of the chain (D4, D3, D2, D1).
 3. Peel and stick it inside the scored outline. Every LED centre must sit on its tick, and
    the arrows printed on the strip must point the same way as the scored arrow.
 4. Press firmly and add a drop of CA glue at both ends.
-5. Solder jumpers at the row ends in the side channel: DOUT of one row to DIN of the next,
-   plus 5 V and GND. Wires go through the holes below the strip ends.
-6. Glue a single LED at each of the four dot positions, wires through the Ø6 holes.
-7. The black chamber walls press down onto the strips. The notches let the walls sit over
-   the strip.
+5. Wire the rows. On 10 of the 12 rows (all except rows 6 and 9) the strip ends and solder
+   pads sit about 4 mm inside the outermost grid chambers, not in the side channel; on
+   rows 6 and 9 the strip runs into the channel. So every jumper passes under the outer
+   grid wall through the 1.0 mm edge notch. Use wire of 0.9 mm outer diameter or thinner
+   (28 to 30 AWG PTFE or Kynar) for the row-to-row data jumpers (DOUT of one row to DIN of
+   the next), through the wire holes. Feed 5 V and GND to the rows in parallel from the
+   electronics bay through the wire holes (thicker wire in the bay), so that no thin
+   jumper carries the current of the whole clock.
+6. Mount each corner-dot LED (a single LED cut from the strip) on the BACK of the plate,
+   LED face down into the Ø6 hole, and wire it in the bay. The chain order after the last
+   row is D4, D3, D2, D1.
+7. Seal after wiring: put black putty, black hot glue or foam in the outer-wall notches
+   around the wires and in all wire holes, and cover the always-on power LEDs of the ESP32
+   and clock modules with black tape. The two message letters at the right edge (rows 10
+   and 11, column 12) depend on this seal.
+8. The walls sit on the plate; the notches clear the strip. Make sure the plate sits flat
+   on the wall tops.
+
+Darkness check: in a dark room, with the test plate's holes covered, nothing but the lit
+word may glow.
 
 Wall hanging: put two screws in the wall, 120 mm apart, sticking out about 20 mm (bay 15 +
-plate 3 + head). The keyholes are in the top margin of the back plate.
+plate 3 + head). The screw shank must be 4.2 mm or thinner and the head 7.5 mm or smaller.
+The keyholes are in the top margin of the back plate: keep the electronics in the bay clear
+of the screws there.
+
+Electronics: the DC jack's nut must be 14 mm across corners or smaller (the hole centre is
+7.5 mm from the plate back and from the rim). Pack the case face-down in foam for the
+flight.
 
 ## 5. Test lighting with WLED
 
@@ -97,7 +124,8 @@ No firmware work is needed for the test piece.
 
 1. Flash WLED from https://install.wled.me (Chrome or Edge).
 2. In LED preferences set the type to SK6812 RGBW and the LED count to `led_count` from
-   `test_led_map.json` (31).
+   `test_led_map.json` (31). Wire ESP32 GPIO, then a level shifter, to the strip's DIN at
+   index 0, and 5 V and GND to the strip.
 3. Make segments from `test_led_map.json`, `keys`. A key's indices may not be one
    contiguous range (the message letters, `MSG`, are spread over several rows), so make one
    segment per contiguous run of indices.
@@ -109,12 +137,23 @@ No firmware work is needed for the test piece.
 - No visible LED hotspots.
 - **Message letters and fillers next to the lit ZEHNE stay completely dark.**
 - Brightness is even between ZEHNE and the single letters.
+- No white specks on the black face.
+- With the clock off, in daylight, the message letters look the same as the filler letters
+  (relevant once a diffuser is used).
 
 Note any adjustment and the flag that changes it:
 
 | Problem | Try |
 |---|---|
 | Hotspots behind letters | `--depth` larger, or `--diffuser` above 0 |
-| Light bleeds into neighbours | thicker `--face-t`, check the wall fit |
+| Light bleeds between chambers | measure the strip thickness and rebuild with `--notch-h` = thickness + 0.2; seal the notches; make sure the plate sits flat on the wall tops; consider a black-PCB strip |
 | Letters too dim | `--face-t` smaller, `--depth` smaller |
 | Strips do not fit between the walls | `--strip-w`, `--notch-h` |
+
+Fillers next to lit words may get a little notch light; judge that on the test piece.
+
+## 7. Changing spellings
+
+Edit the token rows in `clock/layout.py`, run `pytest -q` (the row length, reading order and
+LED coverage tests catch breakage), then `python -m clock build`. Swapping letters is free;
+changing a word's length needs a grid rearrangement.
