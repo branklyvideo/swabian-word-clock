@@ -1,0 +1,117 @@
+"""3D black and white bodies (full case and test piece), print coordinates X=x, Y=y, Z=z (no mirror)."""
+import math
+
+import manifold3d as m3
+import numpy as np
+import trimesh
+from shapely.geometry import MultiPolygon, Point, Polygon, box
+from shapely.ops import unary_union
+
+from . import face2d as F
+from . import layout as L
+from .dims import DEFAULT, POSTS, Dims, dot_centers
+from .leds import Region
+
+SENSOR_HOLE = (175.0, 6.0)   # (x, diameter)
+DC_HOLE = (235.0, 11.0)
+
+
+def _polys(geom):
+    if geom.is_empty:
+        return []
+    return list(geom.geoms) if hasattr(geom, "geoms") else [geom]
+
+
+def _solid(geom, z0: float, z1: float) -> m3.Manifold:
+    """Extrude a shapely geometry (holes allowed) from z0 to z1."""
+    parts = []
+    for p in _polys(geom):
+        if p.is_empty or p.area <= 0:
+            continue
+        rings = [np.asarray(p.exterior.coords)[:-1]] + [np.asarray(r.coords)[:-1] for r in p.interiors]
+        cs = m3.CrossSection(rings, m3.FillRule.EvenOdd)
+        parts.append(cs.extrude(z1 - z0).translate([0.0, 0.0, z0]))
+    return m3.Manifold.batch_boolean(parts, m3.OpType.Add) if parts else m3.Manifold()
+
+
+def _to_trimesh(m: m3.Manifold) -> trimesh.Trimesh:
+    mesh = m.to_mesh()
+    t = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties[:, :3], dtype=np.float64),
+                        faces=np.asarray(mesh.tri_verts), process=True)
+    return t
+
+
+def _teardrop(x: float, zc: float, diameter: float) -> Polygon:
+    """XZ-plane profile (2D y = Z): circle plus a 90 degree point toward +Z."""
+    r = diameter / 2
+    k = r / math.sqrt(2)
+    tip = Polygon([(x, zc + r * math.sqrt(2)), (x + k, zc + k), (x - k, zc + k)])
+    return unary_union([Point(x, zc).buffer(r, quad_segs=32), tip])
+
+
+def _hole_cutter(profile: Polygon, y_hi: float, depth: float) -> m3.Manifold:
+    """Extrude an XZ profile along y so it spans y_hi - depth .. y_hi."""
+    s = _solid(profile, 0.0, depth)          # 2D y -> Z after rotation, extrusion -> -y
+    return s.rotate([90.0, 0.0, 0.0]).translate([0.0, y_hi, 0.0])
+
+
+def _frame(d: Dims, region: Region | None):
+    """Return (outline, clip) where clip is None for the full case."""
+    if region is None:
+        return box(0, 0, d.outer, d.outer), None
+    r0, r1 = region.rows[0], region.rows[-1]
+    c0, c1 = region.cols[0], region.cols[-1]
+    x0, y0, _, _ = d.cell_rect(r0, c0)
+    _, _, x1, y1 = d.cell_rect(r1, c1)
+    grid = box(x0, y0, x1, y1)
+    return grid.buffer(3 * d.wall, join_style="mitre"), grid
+
+
+def _geoms(d: Dims, region: Region | None):
+    outline, grid = _frame(d, region)
+    letters, dots, walls, notches = F.letters(d), F.dots(d), F.walls(d), F.notches(d)
+    if grid is not None:
+        hg = d.grid_wall / 2
+        clip = grid.buffer(hg, join_style="mitre")
+        ring = clip.difference(grid.buffer(-hg, join_style="mitre"))
+        letters = letters.intersection(grid)
+        dots = MultiPolygon()
+        walls = unary_union([walls.intersection(clip), ring])
+        notches = notches.intersection(clip)
+    return outline, letters, dots, walls, notches
+
+
+def black_body(d: Dims = DEFAULT, region: Region | None = None) -> trimesh.Trimesh:
+    outline, letters, dots, walls, notches = _geoms(d, region)
+    wall_top = d.face_t + d.chamber_depth
+    ring = outline.difference(outline.buffer(-d.wall, join_style="mitre"))
+
+    face = _solid(outline.difference(unary_union([letters, dots])), 0.0, d.face_t)
+    grid = _solid(walls, d.face_t, wall_top) - _solid(notches, wall_top - d.notch_h, wall_top + 1.0)
+    side_top = d.case_depth if region is None else wall_top
+    body = face + grid + _solid(ring, 0.0, side_top)
+
+    if region is None:
+        for px, py in POSTS:
+            post = m3.Manifold.cylinder(wall_top - d.face_t, d.post_d / 2, d.post_d / 2, 64).translate([px, py, d.face_t])
+            hole = m3.Manifold.cylinder(d.insert_depth + 1.0, d.insert_d / 2, d.insert_d / 2, 48) \
+                .translate([px, py, wall_top - d.insert_depth])
+            body = body + (post - hole)
+        zc = wall_top + d.plate_t + d.bay / 2
+        for x, dia in (SENSOR_HOLE, DC_HOLE):
+            body = body - _hole_cutter(_teardrop(x, zc, dia), d.outer + 1.0, d.wall + 2.0)
+    return _to_trimesh(body)
+
+
+def white_body(d: Dims = DEFAULT, region: Region | None = None) -> trimesh.Trimesh:
+    _, letters, dots, walls, _ = _geoms(d, region)
+    shape = _solid(unary_union([letters, dots]), 0.0, d.face_t)
+    if d.diffuser_t > 0 and region is None:
+        lit = [unary_union([box(*d.cell_rect(c.row, cc)) for cc in range(c.col_start, c.col_end)])
+               for c in L.chambers() if c.key]
+        for cx, cy in dot_centers(d).values():
+            h = d.dot_box / 2 - d.grid_wall
+            lit.append(box(cx - h, cy - h, cx + h, cy + h))
+        area = unary_union(lit).difference(walls)
+        shape = shape + _solid(area, d.face_t, d.face_t + d.diffuser_t)
+    return _to_trimesh(shape)
