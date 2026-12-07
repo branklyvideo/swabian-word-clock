@@ -1,3 +1,4 @@
+import warnings
 import pytest
 from shapely.ops import unary_union
 from clock.case3d import black_body, white_body
@@ -58,7 +59,7 @@ def test_bottom_wall_teardrop_holes():
     y = D.outer - D.wall / 2
     assert not b.contains([[175, y, zc]])[0]
     assert not b.contains([[235, y, zc]])[0]
-    assert not b.contains([[235, y, zc + 5.5 * 1.2]])[0]     # point above the DC circle
+    assert not b.contains([[235, y, zc + 6.0]])[0]     # point above the DC circle, inside the point
     assert b.contains([[205, y, zc]])[0]
 
 
@@ -69,3 +70,22 @@ def test_posts_have_insert_holes():
     assert not b.contains([[px, py, wall_top - 1]])[0]
     assert b.contains([[px + 3.5, py, wall_top - 1]])[0]
     assert b.contains([[px, py, wall_top - D.insert_depth - 1]])[0]
+
+
+def test_teardrop_tip_leaves_solid_rim():
+    b = black_body()
+    for x in (175.0, 235.0):
+        assert b.contains([[x, D.outer - D.wall / 2, D.case_depth - 0.5]])[0]
+
+
+def test_diffuser_layer_for_case_and_test_piece():
+    import dataclasses
+    dd = dataclasses.replace(D, diffuser_t=0.4)
+    for region in (None, TEST_REGION):
+        w, k = white_body(dd, region), black_body(dd, region)
+        assert w.is_watertight and w.is_volume
+        assert abs(w.bounds[1][2] - (dd.face_t + dd.diffuser_t)) < 1e-6
+        assert w.volume > white_body(D, region).volume + 100
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            assert k.intersection(w).volume < 1.0
