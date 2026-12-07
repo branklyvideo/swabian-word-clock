@@ -1,0 +1,6 @@
+shapely
+manifold3d
+trimesh
+numpy
+matplotlib
+pytest

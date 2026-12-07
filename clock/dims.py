@@ -1,0 +1,59 @@
+"""All measurements of the clock, in mm. Front view: origin top-left, x right, y down."""
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Dims:
+    outer: float = 350.0
+    wall: float = 3.0
+    face_t: float = 1.2
+    pitch_x: float = 25.0
+    pitch_y: float = 25.0
+    grid_x0: float = 12.5
+    grid_y0: float = 25.0
+    chamber_depth: float = 25.0
+    grid_wall: float = 1.2
+    plate_t: float = 3.0
+    bay: float = 15.0
+    cap_height: float = 14.0
+    led_pitch: float = 1000 / 60
+    led_body: float = 5.0
+    led_clear: float = 1.5
+    strip_w: float = 12.0
+    notch_h: float = 1.0
+    diffuser_t: float = 0.0
+    dot_d: float = 4.0
+    dot_box: float = 10.0
+    dot_inset: float = 12.5
+    post_d: float = 9.0
+    insert_d: float = 4.0
+    insert_depth: float = 6.0
+    plate_hole_d: float = 3.4
+    plate_clear: float = 0.25
+    font: str = "C:/Windows/Fonts/bahnschrift.ttf"
+
+    @property
+    def notch_w(self) -> float:
+        return self.strip_w + 1.0
+
+    @property
+    def case_depth(self) -> float:
+        return self.face_t + self.chamber_depth + self.plate_t + self.bay
+
+    def cell_rect(self, row: int, col: int) -> tuple[float, float, float, float]:
+        x0 = self.grid_x0 + col * self.pitch_x
+        y0 = self.grid_y0 + row * self.pitch_y
+        return (x0, y0, x0 + self.pitch_x, y0 + self.pitch_y)
+
+    def row_center_y(self, row: int) -> float:
+        return self.grid_y0 + (row + 0.5) * self.pitch_y
+
+
+DEFAULT = Dims()
+
+POSTS = [(60.0, 12.5), (290.0, 12.5), (60.0, 337.5), (290.0, 337.5)]
+
+
+def dot_centers(d: Dims) -> dict[str, tuple[float, float]]:
+    lo, hi = d.dot_inset, d.outer - d.dot_inset
+    return {"D1": (lo, lo), "D2": (hi, lo), "D3": (hi, hi), "D4": (lo, hi)}

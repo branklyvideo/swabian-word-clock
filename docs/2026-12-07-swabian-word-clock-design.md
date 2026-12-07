@@ -141,7 +141,7 @@ The face carries the words for both phrasings, and a setting picks one:
 Every row is exactly 13 cells.
 
 ```
-R0   'S k ISCH a DREI m u              'S, ISCH, DREI
+R0   ’S ISCH k DREI m u a             'S ISCH, DREI
 R1   VIERDL o FENF t p                 VIERDL, FENF
 R2   ZEHN q ZWANZICH                   ZEHN, ZWANZICH
 R3   NACH VOR HALBER                   NACH, VOR, HALBER
@@ -150,10 +150,15 @@ R5   SIEBENE SEGGSE                    hours 7, 6
 R6   ZWELFE k DREIE x                  hours 12, 3
 R7   VIERE r b FEMFE u                 hours 4, 5
 R8   ACHDE t j NEUNE o                 hours 8, 9
-R9   ö [A] q v [L] z [L] k r [E] j [S] b        → ALLES
-R10  ZEHNE p [G] y [U] x [T] ä [E]              hour 10, → GUTE
-R11  t ö [M] w [A] k ü [M] b r [A] q j          → MAMA
+R9   ö [A] q [L] z v k [L] r [E] j [S] b            → ALLES
+R10  ZEHNE p [G] y [U] x [T] ä [E]                  hour 10, → GUTE
+R11  t ö [M] w k ü [A] b [M] r q j [A]              → MAMA
 ```
+
+**Two deliberate changes from the earlier draft grid:**
+"'S ISCH" is now contiguous (one 5-cell chamber), and the message letters
+moved so each row's letters share column parity, so every message letter gets
+a centered LED.
 
 - Every time sentence reads top-left to bottom-right in order. Hour words never light together, so their order doesn't matter.
 - The builder may change filler letters, but must avoid spelling real words by accident (e.g. "KARL" was avoided in R9).
