@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
 from clock.backplate import backplate_svg
-from clock.dims import DEFAULT, POSTS
+from clock.dims import DEFAULT, all_posts
 from clock.leds import TEST_REGION, build_leds, led_map
 
 SVG = "{http://www.w3.org/2000/svg}"
@@ -39,7 +39,7 @@ def test_ticks_are_vertical_and_above_strip():
 def test_post_holes_match_posts():
     holes = {(round(float(c.get("cx")), 2), round(float(c.get("cy")), 2))
              for c in _root().iter(SVG + "circle") if c.get("class") == "cut post"}
-    assert holes == {(round(x, 2), round(y, 2)) for x, y in POSTS}
+    assert holes == {(round(x, 2), round(y, 2)) for x, y in all_posts()}
 
 
 def test_layer_colors_and_attributes():

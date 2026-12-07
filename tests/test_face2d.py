@@ -60,3 +60,20 @@ def test_overlapping_font_contours_are_solid_and_counters_are_holes():
     o = _glyph(4, 0)                        # "O": counter must be empty
     ox0, oy0, ox1, oy1 = o.bounds
     assert o.intersection(box((ox0 + ox1) / 2 - 1, (oy0 + oy1) / 2 - 1, (ox0 + ox1) / 2 + 1, (oy0 + oy1) / 2 + 1)).area == 0
+
+
+def test_q_tail_inside_bowl_is_kept_and_counter_is_open():
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    from shapely.geometry import Polygon
+    from clock.glyphs import _raw
+    rings = sorted((Polygon(p).buffer(0) for p in
+                    TextPath((0, 0), "Q", size=100, prop=FontProperties(fname=D.font)).to_polygons()),
+                   key=lambda p: p.area)
+    tail, counter, outer = rings                      # tail (smallest), counter, outer bowl
+    q = _raw("Q", D.font)
+    assert q.area >= outer.area - counter.area
+    inside_tail = tail.intersection(counter)          # the part of the tail inside the bowl
+    assert inside_tail.area > 1 and q.contains(inside_tail.buffer(-0.3))
+    free = counter.difference(tail).buffer(-3)        # open counter away from the tail
+    assert not free.is_empty and q.intersection(free).area == 0

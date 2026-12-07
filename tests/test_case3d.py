@@ -72,6 +72,28 @@ def test_posts_have_insert_holes():
     assert b.contains([[px, py, wall_top - D.insert_depth - 1]])[0]
 
 
+def test_inner_posts_have_body_and_insert_hole():
+    from clock.dims import INNER_POSTS
+    b = black_body()
+    wall_top = D.face_t + D.chamber_depth
+    for px, py in INNER_POSTS:
+        assert not b.contains([[px, py, wall_top - 1]])[0]
+        assert b.contains([[px + 3.5, py, wall_top - 1]])[0]
+        assert b.contains([[px, py, wall_top - D.insert_depth - 1]])[0]
+    tb = black_body(region=TEST_REGION)
+    assert tb.volume < black_body().volume
+
+
+def test_diffuser_covers_dead_cells():
+    import dataclasses
+    dd = dataclasses.replace(D, diffuser_t=0.4)
+    x0, y0, x1, y1 = D.cell_rect(9, 0)    # dead filler cell
+    pt = [[(x0 + x1) / 2, (y0 + y1) / 2, D.face_t + 0.2]]
+    assert white_body(dd).contains(pt)[0]
+    assert white_body(dd, TEST_REGION).contains(pt)[0]
+    assert not white_body(D).contains(pt)[0]
+
+
 def test_teardrop_tip_leaves_solid_rim():
     b = black_body()
     for x in (175.0, 235.0):

@@ -5,7 +5,7 @@ Drawn in face coordinates (mm, x right, y down) as seen from the LED side.
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
 
-from .dims import DEFAULT, POSTS, Dims, dot_centers
+from .dims import DEFAULT, Dims, all_posts, dot_centers
 from .leds import Region, build_leds, led_map
 
 CUT, SCORE = "#FF0000", "#0000FF"
@@ -58,8 +58,8 @@ def backplate_svg(d: Dims = DEFAULT, region: Region | None = None) -> str:
                           d.outer - d.wall - d.plate_clear, d.outer - d.wall - d.plate_clear)
         wire_xs, wire_d = [7.75, d.outer - 7.75], 5.0
     else:
-        # test piece cavity = region grid rectangle grown by 6, minus plate_clear
-        g = 6 - d.plate_clear
+        # test piece cavity = region grid rectangle grown by 2 * wall (3 * wall outline minus wall ring)
+        g = 2 * d.wall - d.plate_clear
         gx0 = d.grid_x0 + region.cols.start * d.pitch_x
         gx1 = d.grid_x0 + region.cols.stop * d.pitch_x
         gy0 = d.grid_y0 + region.rows.start * d.pitch_y
@@ -70,7 +70,7 @@ def backplate_svg(d: Dims = DEFAULT, region: Region | None = None) -> str:
     w, h = x1 - x0, y1 - y0
     out = [f'<rect {_style("cut outline")} x="{x0:g}" y="{y0:g}" width="{w:g}" height="{h:g}"/>']
     if region is None:
-        out += [_circle("cut post", x, y, d.plate_hole_d) for x, y in POSTS]
+        out += [_circle("cut post", x, y, d.plate_hole_d) for x, y in all_posts()]
     for row in rows:
         yc = d.row_center_y(row["row"])
         out += [_circle("cut wire", x, yc + d.strip_w / 2 + 3.5, wire_d) for x in wire_xs]

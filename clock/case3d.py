@@ -9,7 +9,7 @@ from shapely.ops import unary_union
 
 from . import face2d as F
 from . import layout as L
-from .dims import DEFAULT, POSTS, Dims, dot_centers
+from .dims import DEFAULT, Dims, all_posts, dot_centers
 from .leds import Region
 
 SENSOR_HOLE = (175.0, 6.0)   # (x, diameter)
@@ -93,7 +93,7 @@ def black_body(d: Dims = DEFAULT, region: Region | None = None) -> trimesh.Trime
     body = face + grid + _solid(ring, 0.0, side_top)
 
     if region is None:
-        for px, py in POSTS:
+        for px, py in all_posts():
             post = m3.Manifold.cylinder(wall_top - d.face_t, d.post_d / 2, d.post_d / 2, 64).translate([px, py, d.face_t])
             hole = m3.Manifold.cylinder(d.insert_depth + 1.0, d.insert_d / 2, d.insert_d / 2, 48) \
                 .translate([px, py, wall_top - d.insert_depth])
@@ -109,13 +109,16 @@ def white_body(d: Dims = DEFAULT, region: Region | None = None) -> trimesh.Trime
     grid = _frame(d, region)[1]
     shape = _solid(unary_union([letters, dots]), 0.0, d.face_t)
     if d.diffuser_t > 0:
-        lit = [unary_union([box(*d.cell_rect(c.row, cc)) for cc in range(c.col_start, c.col_end)])
-               for c in L.chambers() if c.key]
+        x0, y0, _, _ = d.cell_rect(0, 0)
+        _, _, x1, y1 = d.cell_rect(L.ROWS - 1, L.COLS - 1)
+        lit = [box(x0, y0, x1, y1)]
         for cx, cy in dot_centers(d).values():
             h = d.dot_box / 2 - d.grid_wall
             lit.append(box(cx - h, cy - h, cx + h, cy + h))
         area = unary_union(lit).difference(walls)
         if grid is not None:
             area = area.intersection(grid)
+        else:
+            area = area.difference(unary_union([Point(p).buffer(d.post_d / 2, 64) for p in all_posts()]))
         shape = shape + _solid(area, d.face_t, d.face_t + d.diffuser_t)
     return _to_trimesh(shape)

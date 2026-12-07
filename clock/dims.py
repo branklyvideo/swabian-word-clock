@@ -51,7 +51,12 @@ class Dims:
 
 DEFAULT = Dims()
 
-POSTS = [(60.0, 12.5), (290.0, 12.5), (60.0, 337.5), (290.0, 337.5)]
+POSTS = [(60.0, 12.5), (290.0, 12.5), (60.0, 337.5), (290.0, 337.5)]   # margin posts
+INNER_POSTS = [(162.5, 225.0), (150.0, 275.0), (312.5, 50.0)]           # in dead grid regions
+
+
+def all_posts() -> list[tuple[float, float]]:
+    return POSTS + INNER_POSTS
 
 
 def dot_centers(d: Dims) -> dict[str, tuple[float, float]]:
