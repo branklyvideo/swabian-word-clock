@@ -1,0 +1,82 @@
+import xml.etree.ElementTree as ET
+from clock.backplate import backplate_svg
+from clock.dims import DEFAULT, POSTS
+from clock.leds import TEST_REGION, build_leds, led_map
+
+SVG = "{http://www.w3.org/2000/svg}"
+
+
+def _root(**kw):
+    return ET.fromstring(backplate_svg(**kw))
+
+
+def _by_class(root, cls):
+    return [e for e in root.iter() if e.get("class") == cls]
+
+
+def test_size_in_mm():
+    r = _root()
+    assert r.get("width") == "343.5mm" and r.get("height") == "343.5mm"
+    assert r.get("viewBox") == "3.25 3.25 343.5 343.5"
+
+
+def test_led_ticks_match_led_map():
+    ticks = sorted(round(float(e.get("x1")), 2) for e in _root().iter() if "led-tick" in (e.get("class") or ""))
+    assert ticks == sorted(round(l.x, 2) for l in build_leds() if l.row is not None)
+
+
+def test_ticks_are_vertical_and_above_strip():
+    d = DEFAULT
+    expected = {(round(row_y - d.strip_w / 2 - 3, 2), round(row_y - d.strip_w / 2 - 0.5, 2))
+                for row_y in (d.row_center_y(r) for r in range(12))}
+    got = set()
+    for e in _by_class(_root(), "score led-tick"):
+        assert e.get("x1") == e.get("x2")
+        got.add((round(float(e.get("y1")), 2), round(float(e.get("y2")), 2)))
+    assert got == expected
+
+
+def test_post_holes_match_posts():
+    holes = {(round(float(c.get("cx")), 2), round(float(c.get("cy")), 2))
+             for c in _root().iter(SVG + "circle") if c.get("class") == "cut post"}
+    assert holes == {(round(x, 2), round(y, 2)) for x, y in POSTS}
+
+
+def test_layer_colors_and_attributes():
+    for e in _root().iter():
+        cls = e.get("class") or ""
+        if cls.startswith("cut"):
+            assert e.get("stroke") == "#FF0000"
+        if cls.startswith("score"):
+            assert e.get("stroke") == "#0000FF"
+        if cls:
+            assert e.get("stroke-width") == "0.1" and e.get("fill") == "none"
+
+
+def test_full_plate_features():
+    r = _root()
+    assert len(_by_class(r, "cut wire")) == 24
+    assert len(_by_class(r, "cut dot")) == 4
+    assert len(_by_class(r, "cut keyhole")) == 2
+    assert len(_by_class(r, "score arrow")) == 12
+    assert len(_by_class(r, "score strip")) == 12
+
+
+def test_strips_match_led_map():
+    m = led_map(build_leds())
+    rects = _by_class(_root(), "score strip")
+    got = sorted((round(float(e.get("x")), 2), round(float(e.get("x")) + float(e.get("width")), 2)) for e in rects)
+    assert got == sorted((round(row["strip_start_x"], 2), round(row["strip_end_x"], 2)) for row in m["rows"])
+
+
+def test_test_plate():
+    r = _root(region=TEST_REGION)
+    assert len(_by_class(r, "score strip")) == 3
+    assert len(_by_class(r, "score arrow")) == 3
+    assert len(_by_class(r, "cut wire")) == 6
+    assert not _by_class(r, "cut post") and not _by_class(r, "cut dot") and not _by_class(r, "cut keyhole")
+    assert {e.get("r") for e in _by_class(r, "cut wire")} == {"2"}
+    # grid x 12.5..187.5 grown by 5.75
+    assert r.get("viewBox") == "6.75 " + r.get("viewBox").split(" ", 1)[1]
+    ticks = sorted(round(float(e.get("x1")), 2) for e in r.iter() if "led-tick" in (e.get("class") or ""))
+    assert ticks == sorted(round(l.x, 2) for l in build_leds(region=TEST_REGION))
