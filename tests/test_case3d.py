@@ -53,14 +53,27 @@ def test_test_piece_is_small():
     assert ext[0] < 200 and ext[1] < 100
 
 
-def test_bottom_wall_teardrop_holes():
+def test_bottom_wall_sensor_hole():
     b = black_body()
     zc = D.face_t + D.chamber_depth + D.plate_t + D.bay / 2
     y = D.outer - D.wall / 2
     assert not b.contains([[175, y, zc]])[0]
-    assert not b.contains([[235, y, zc]])[0]
-    assert not b.contains([[235, y, zc + 6.0]])[0]     # point above the DC circle, inside the point
     assert b.contains([[205, y, zc]])[0]
+
+
+def test_bottom_wall_usb_c_opening():
+    # 13 x 7 mm, room for a USB-C plug's overmold; centred 3.2 mm behind the back plate, where the
+    # socket of a 20 x 15 mm breakout lying flat on the plate sits (1.6 mm PCB + half the 3.2 mm socket)
+    from clock.case3d import USB_C
+    b = black_body()
+    x, w, h = USB_C
+    assert (x, w, h) == (235.0, 13.0, 7.0)
+    zc = D.face_t + D.chamber_depth + D.plate_t + 3.2
+    y = D.outer - D.wall / 2
+    for dx, dz in ((0, 0), (-6.0, 0), (6.0, 0), (0, 3.2), (0, -3.2)):
+        assert not b.contains([[x + dx, y, zc + dz]])[0], (dx, dz)
+    for dx, dz in ((-7.5, 0), (7.5, 0), (0, 4.5)):
+        assert b.contains([[x + dx, y, zc + dz]])[0], (dx, dz)
 
 
 def test_posts_have_insert_holes():
@@ -87,16 +100,16 @@ def test_inner_posts_have_body_and_insert_hole():
 def test_diffuser_covers_dead_cells():
     import dataclasses
     dd = dataclasses.replace(D, diffuser_t=0.4)
-    x0, y0, x1, y1 = D.cell_rect(9, 0)    # dead filler cell
+    x0, y0, x1, y1 = D.cell_rect(9, 5)    # dead filler cell, inside the test region
     pt = [[(x0 + x1) / 2, (y0 + y1) / 2, D.face_t + 0.2]]
     assert white_body(dd).contains(pt)[0]
     assert white_body(dd, TEST_REGION).contains(pt)[0]
-    assert not white_body(D).contains(pt)[0]
+    assert not white_body(dataclasses.replace(D, diffuser_t=0.0)).contains(pt)[0]
 
 
 def test_teardrop_tip_leaves_solid_rim():
     b = black_body()
-    for x in (175.0, 235.0):
+    for x in (175.0, 235.0):   # sensor hole and the USB-C opening both keep the rim
         assert b.contains([[x, D.outer - D.wall / 2, D.case_depth - 0.5]])[0]
 
 
@@ -107,7 +120,19 @@ def test_diffuser_layer_for_case_and_test_piece():
         w, k = white_body(dd, region), black_body(dd, region)
         assert w.is_watertight and w.is_volume
         assert abs(w.bounds[1][2] - (dd.face_t + dd.diffuser_t)) < 1e-6
-        assert w.volume > white_body(D, region).volume + 100
+        assert w.volume > white_body(dataclasses.replace(D, diffuser_t=0.0), region).volume + 100
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
             assert k.intersection(w).volume < 1.0
+
+
+def test_test_piece_edges_are_notched_on_every_row():
+    # the strip runs under the test piece's own outer wall, so that wall needs a notch on every row
+    wall_top = D.face_t + D.chamber_depth
+    b = black_body(region=TEST_REGION)
+    for col_edge in (TEST_REGION.cols.start, TEST_REGION.cols.stop):
+        x = D.grid_x0 + col_edge * D.pitch_x
+        for r in TEST_REGION.rows:
+            y = D.row_center_y(r)
+            assert not b.contains([[x, y, wall_top - D.notch_h / 2]])[0], (col_edge, r)
+            assert b.contains([[x, y, D.face_t + 5]])[0], (col_edge, r)

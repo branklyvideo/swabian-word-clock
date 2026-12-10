@@ -44,10 +44,10 @@ Alarm, weather, seconds, smart-home integration, battery operation, a phone app.
   - The user builds it in the US.
   - The user carries it in their luggage and sets it up in person at her home.
   - The user connects the clock to her WiFi at handover. That she has WiFi is assumed, not confirmed; without it the clock runs on its DS3231 and the time is set by hand during setup.
-- **Power:** it runs in Germany, so 230 V. The 5 V supply must take 100–240 V input and have an EU plug (or swappable plugs).
+- **Power:** USB-C (decided 2026-12-10, easy to find chargers in Germany): any USB-C charger of 15 W or more (5 V / 3 A).
 - **Spellings:** the user confirms them by **~Dec 20**, before the full face print. Changing a letter is free. Changing a word's length means rearranging the grid.
 - **Machines:**
-  - Prusa XL with **two toolheads** (360 × 360 × 360 mm), loaded with black and white PLA.
+  - Prusa XL with **two toolheads** (360 × 360 × 360 mm), loaded with black and clear (or white) PETG. The user prints PETG only.
   - LaserMATIC Mk2 XW **diode** laser, bed 610 × 390 mm. It cannot cut clear or white acrylic.
 - **Budget:** parts around $60–80, bought in the US (Amazon delivery times; AliExpress is too slow). The reference product costs €369–399.
 - **Parts on hand:** the user has a TXS0108E level shifter.
@@ -65,7 +65,7 @@ Alarm, weather, seconds, smart-home integration, battery operation, a phone app.
 
 - Painted clear acrylic with the paint laser-ablated where the letters are. This is the OCUVIA glossy look, but it needs spray-painting skill and acrylic cut to size elsewhere.
 - Laser-cut wood. Warm, but about 20 letters (A, B, D, O, R) have loose centers that need gluing back in.
-- **3D-printed in two colors (chosen).** Black face with white PLA letters filled in. Letters with closed centers are no problem, it's precise, and it uses the dual-head XL.
+- **3D-printed in two colors (chosen).** Black face with clear (or white) PETG letters filled in. Letters with closed centers are no problem, it's precise, and it uses the dual-head XL.
 
 **Face layout:** both options were mocked up live in the browser (`.superpowers/brainstorm/…/content/layout.html`).
 
@@ -83,7 +83,7 @@ Alarm, weather, seconds, smart-home integration, battery operation, a phone app.
 ## Decided by the user
 
 - Build from scratch.
-- Face printed on the Prusa XL in black and white PLA.
+- Face printed on the Prusa XL in black and clear (or white) PETG.
 - **Letter grid** with 4 corner minute dots.
 - **Traditional Swabian phrasing** as the default.
 - Hidden **"ALLES GUTE MAMA"**, spread out within its rows (option A), lit on her birthday.
@@ -175,16 +175,16 @@ a centered LED.
 ### Construction (front to back)
 
 1. **Face and light chambers: one print, printed face-down.**
-   - The first ~1.2 mm is the face. Black PLA for the background; white PLA fills each letter through the full face thickness, so the letters sit flush and need no glue.
+   - The first 2.2 mm is the face. Black PETG for the background; clear or white PETG fills each letter through the full face thickness, so the letters sit flush and need no glue. Behind it, a 0.4 mm clear backing fills every letter cell (cut by the chamber walls). Decided 2026-12-10 from printed samples: at 1.2 mm, backlight showed through tiny gaps between perimeters and infill; 2.2 mm + backing closed them.
    - Because the front is printed against the build sheet, the visible surface gets the sheet's finish. A textured or satin PEI sheet is suggested.
-   - On top of the face, black PLA walls form the light chambers, about 25–30 mm deep:
+   - On top of the face, black PETG walls form the light chambers, about 25–30 mm deep:
      - one chamber per time word
      - **one chamber per hidden-message letter** (13)
      - four corner-dot chambers
    - Walls sit on the cell boundaries.
    - Filler letters sit behind solid black or sealed dead chambers, so they never glow.
    - The outer side walls of the case are part of the same print.
-2. **Diffuser.** If the white letters alone don't give even light, add a thin white layer behind the letters, either printed in natural/white PLA or as tracing paper. This is to be tested in the first test print.
+2. **Diffuser.** If the white letters alone don't give even light, add a thin white layer behind the letters, either printed in clear or white PETG (the same toolhead as the letters) or as tracing paper. This is to be tested in the first test print.
 3. **Back plate.**
    - Laser-cut 3 mm plywood or MDF, 350 × 350 or just inside the shell.
    - LED strips are glued in rows on its front.
@@ -198,10 +198,11 @@ a centered LED.
 |---|---|
 | ESP32 board | e.g. ESP32-C3 SuperMini or ESP32 DevKitC |
 | **SK6812 RGBW LED strip**, 5 V, 60 LEDs/m, warm-white variant | 12 rows × ~33 cm ≈ 4 m used, plus 4 single LEDs for the corner dots; buy a 5 m roll. Chosen over WS2812B for a warm, non-blue white; the RGB part gives the rose birthday color. |
-| DS3231 clock module + CR2032 | Keeps time without WiFi or power |
+| DS3231 clock module + CR2032 | Keeps time without WiFi or power; holds UTC, the firmware applies CET/CEST. Set once from a phone on the setup page (decided 2026-12-10). |
+| **DCF77 receiver** DCF-1060N-03A (CME6005), 60 × 10 mm antenna | Bought 2026-12-10. Corrects the DS3231 nightly when reception allows. 3.3 V from the ESP32; pins VDD, G, T (signal), P (low = on). Mounted in the top margin of the back plate with zip ties, away from the electronics. Untestable in the US (only with a DCF77 simulator); WiFi becomes optional. |
 | BH1750 light sensor | Shares the I²C bus with the DS3231 |
 | Level shifter for the LED data line | The user owns a **TXS0108E**: try it first with a very short data line, OE tied to 3.3 V, no series resistor. If the LEDs flicker or show wrong colors, use a **74AHCT125** (buy one alongside the other parts as a backup; it costs about $2). |
-| **5 V / 4 A power supply, 100–240 V input, EU plug** + panel DC socket | 1000 µF capacitor across the strip power |
+| **USB-C power breakout with 5.1 kΩ CC resistors**, in a 13 × 7 mm opening in the bottom wall; any USB-C charger ≥ 15 W | 1000 µF capacitor across the strip power |
 | One recessed push button on the back | WiFi reset / setup mode |
 
 **LED placement.**
@@ -211,7 +212,7 @@ a centered LED.
 - In firmware, drive cells that have 2 LEDs at lower brightness, so single message letters glow as brightly as the rest.
 - The four corner dots use single LEDs cut from the strip and wired in.
 
-**Power.** At most ~6 words plus 13 message letters are lit at once. Cap the brightness in firmware to stay well under 4 A.
+**Power.** At most ~6 words plus 13 message letters are lit at once; warm white typically draws well under 1 A. The firmware caps the LEDs at 2.5 A so a 5 V / 3 A USB-C charger is never overloaded.
 
 ### Firmware
 

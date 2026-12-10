@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortuhr Schwäbisch</title>
+<meta name="claude:search" content="An interactive preview of a Swabian-dialect word clock: a black letter grid lights up the words that tell the time, such as 'vierdl achde', with corner dots for the extra minutes. Drag the time slider, play a time-lapse of the day, switch between traditional and mixed phrasing, or light the hidden birthday greeting. Resembles a QLOCKTWO-style word clock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm: a handmade gift shown to a friend
+   IDEA the clock itself hanging on a plastered living-room wall
+   PICTURE the 13 x 12 letter face, live, glowing warm white (rose for the greeting)
+   COLOUR warm plaster ground, black face, warm-white glow, one rose accent
+   TYPE Barlow (DIN-like, close to the printed Bahnschrift) for letters and text
+   LAYOUT laptop: clock left ~55%, readout + controls right; phone: title, clock, readout, controls */
+:root{color-scheme:light dark;--bg:light-dark(#e8e2d6,#1c1a17);--ink:light-dark(#1d1b18,#efe9df);--soft:light-dark(#6b645a,#a69e92);--panel:light-dark(#f3efe7,#26231f);--line:light-dark(#cfc7b8,#3a362f);--rose:#e0567a;--glow:#fff4dc}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Barlow",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:clamp(28px,4vw,56px)}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center}}
+h1{font:600 clamp(32px,4.2vw,48px)/1.05 "Barlow",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--soft);margin:0 0 28px;max-width:34em}
+.stage{display:flex;justify-content:center}
+.face{container-type:inline-size;position:relative;width:min(100%,600px);aspect-ratio:1;border-radius:5px;background:radial-gradient(120% 90% at 30% 15%,#1d1d1d,#0e0e0e 70%);box-shadow:0 1px 0 #3a3a3a inset,0 0 0 1px #000,0 28px 50px -18px rgba(40,30,15,.55),0 8px 14px -6px rgba(40,30,15,.35)}
+.grid{position:absolute;inset:8.3% 3.6% 7.1%;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr))}
+.c{display:flex;align-items:center;justify-content:center;font:500 4.1cqw/1 "Barlow Semi Condensed","Barlow",sans-serif;color:rgba(236,232,224,.13);transition:color .9s,text-shadow .9s}
+.c.on{color:var(--glow);text-shadow:0 0 .35em rgba(255,210,140,.85),0 0 1em rgba(255,190,110,.45)}
+.c.bd{color:#ffd3de;text-shadow:0 0 .35em rgba(255,110,150,.9),0 0 1em rgba(255,80,130,.5)}
+.dot{position:absolute;width:1.15cqw;height:1.15cqw;border-radius:50%;background:rgba(236,232,224,.13);transition:background .9s,box-shadow .9s}
+.dot.on{background:var(--glow);box-shadow:0 0 .8cqw rgba(255,210,140,.9),0 0 2cqw rgba(255,190,110,.5)}
+.d1{left:3.0%;top:3.0%}.d2{right:3.0%;top:3.0%}.d3{right:3.0%;bottom:3.0%}.d4{left:3.0%;bottom:3.0%}
+.say{font:600 clamp(26px,3.2vw,38px)/1.15 "Barlow",sans-serif;letter-spacing:-.01em;margin:0}
+.say small{display:block;font:400 17px/1.5 "Barlow",sans-serif;color:var(--soft);margin-top:8px}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:18px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.lab{font-size:14px;color:var(--soft);width:100%}
+input[type=range]{flex:1 1 220px;height:44px;margin:0;accent-color:#1d1b18;background:transparent;cursor:pointer}
+:root[data-theme=dark] input[type=range]{accent-color:#efe9df}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) input[type=range]{accent-color:#efe9df}}
+button{font:500 16px/1 "Barlow",sans-serif;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;background:var(--bg)}
+.seg button{border:0;border-radius:7px;min-height:38px}
+.sw{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.sw input{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw input:checked{background:var(--rose)}
+.sw input:checked::after{transform:translateX(18px)}
+.note{font-size:14px;color:var(--soft);margin:18px 0 0}
+@media(prefers-reduced-motion:reduce){.c,.dot{transition:none}}
+@media(max-width:600px){.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main class="band">
+<div class="wrap">
+  <div>
+    <h1>Wortuhr Schwäbisch</h1>
+    <p class="lede">A word clock that tells the time the way it is said in Swabia. Words light up in five-minute steps; the corner dots add the minutes in between.</p>
+    <div class="stage"><div class="face" id="face" role="img" aria-label="Word clock face"><div class="grid" id="grid"></div></div></div>
+  </div>
+  <div>
+    <p class="say" id="say">…<small id="std"></small></p>
+    <div class="panel">
+      <div class="row">
+        <span class="lab">Time <span class="clock" id="hhmm">--:--</span></span>
+        <input type="range" id="t" min="0" max="1439" step="1" aria-label="Time of day">
+      </div>
+      <div class="row">
+        <button id="now" aria-pressed="true">Now</button>
+        <button id="play" aria-pressed="false">Play the day</button>
+      </div>
+      <div class="row">
+        <span class="lab">Phrasing</span>
+        <div class="seg" role="group" aria-label="Phrasing">
+          <button id="st-t" aria-pressed="true">Traditional</button>
+          <button id="st-m" aria-pressed="false">Mixed</button>
+        </div>
+      </div>
+      <label class="sw"><input type="checkbox" id="bday"> Birthday greeting</label>
+    </div>
+    <p class="note">Traditional: “vierdl achde” is 7:15 and “dreivierdl achde” is 7:45. Mixed uses the standard German order with Swabian words. The face is 35 × 35 cm, 3D-printed, with LEDs behind every word.</p>
+  </div>
+</div>
+</main>
+<script>
+{
+const ROWS=[
+ [["’S","SISCH"],["ISCH","SISCH"],"K",["DREI","DREI"],"MUA"],
+ [["VIERDL","VIERDL"],"O",["FENF","FENF"],"TP"],
+ [["ZEHN","ZEHN"],"Q",["ZWANZICH","ZWANZICH"]],
+ [["NACH","NACH"],["VOR","VOR"],["HALBER","HALBER"]],
+ [["OISE","H1"],["ZWOIE","H2"],["ELFE","H11"]],
+ [["SIEBENE","H7"],["SEGGSE","H6"]],
+ [["ZWELFE","H0"],"K",["DREIE","H3"],"X"],
+ [["VIERE","H4"],"RB",["FEMFE","H5"],"U"],
+ [["ACHDE","H8"],"TJ",["NEUNE","H9"],"O"],
+ ["Ö",["A","M"],"Q",["L","M"],"ZVK",["L","M"],"R",["E","M"],"J",["S","M"],"B"],
+ [["ZEHNE","H10"],"P",["G","M"],"Y",["U","M"],"X",["T","M"],"Ä",["E","M"]],
+ ["TÖ",["M","M"],"WKÜ",["A","M"],"B",["M","M"],"RQJ",["A","M"]]
+];
+const SAY={SISCH:"’s isch",DREI:"drei",VIERDL:"vierdl",FENF:"fenf",ZEHN:"zehn",ZWANZICH:"zwanzich",NACH:"nach",VOR:"vor",HALBER:"halber"};
+const HN=["zwelfe","oise","zwoie","dreie","viere","femfe","seggse","siebene","achde","neune","zehne","elfe"];
+const STD=["zwölf","eins","zwei","drei","vier","fünf","sechs","sieben","acht","neun","zehn","elf"];
+const T={0:[[],0],5:[["FENF","NACH"],0],10:[["ZEHN","NACH"],0],15:[["VIERDL"],1],20:[["ZEHN","VOR","HALBER"],1],25:[["FENF","VOR","HALBER"],1],30:[["HALBER"],1],35:[["FENF","NACH","HALBER"],1],40:[["ZEHN","NACH","HALBER"],1],45:[["DREI","VIERDL"],1],50:[["ZEHN","VOR"],1],55:[["FENF","VOR"],1]};
+const MIX=Object.assign({},T,{15:[["VIERDL","NACH"],0],20:[["ZWANZICH","NACH"],0],40:[["ZWANZICH","VOR"],1],45:[["VIERDL","VOR"],1]});
+const STDP={0:"{h}",5:"fünf nach {h}",10:"zehn nach {h}",15:"Viertel nach {h}",20:"zwanzig nach {h}",25:"fünf vor halb {n}",30:"halb {n}",35:"fünf nach halb {n}",40:"zwanzig vor {n}",45:"Viertel vor {n}",50:"zehn vor {n}",55:"fünf vor {n}"};
+
+const grid=document.getElementById("grid"),face=document.getElementById("face");
+grid.innerHTML=ROWS.map(r=>r.map(tok=>{
+  const [t,k]=Array.isArray(tok)?tok:[tok,""];
+  return t.match(/’?./g).map(ch=>`<span class="c" data-k="${k}">${ch}</span>`).join("");
+}).join("")).join("");
+face.insertAdjacentHTML("beforeend",[1,2,3,4].map(i=>`<span class="dot d${i}" data-k="D${i}"></span>`).join(""));
+const cells=[...face.querySelectorAll("[data-k]")];
+
+const st={mins:0,live:true,play:false,style:"t",bday:false};
+const el=id=>document.getElementById(id);
+
+function words(h,m){
+  const tab=st.style==="t"?T:MIX, m5=m-m%5, [w,plus]=tab[m5];
+  const k=["SISCH",...w,"H"+((h+plus)%12)];
+  for(let i=1;i<=m%5;i++)k.push("D"+i);
+  return k;
+}
+function render(){
+  const h=Math.floor(st.mins/60),m=st.mins%60,k=words(h,m),on=new Set(k);
+  for(const c of cells){
+    c.classList.toggle("on",on.has(c.dataset.k));
+    c.classList.toggle("bd",st.bday&&c.dataset.k==="M");
+  }
+  let s="",pre="";
+  for(const key of k){
+    if(key.startsWith("D"))continue;
+    if(key==="DREI"){pre="drei";continue}
+    const w=key[0]==="H"&&key!=="HALBER"?HN[+key.slice(1)]:SAY[key];
+    s+=(s?" ":"")+pre+w;pre="";
+  }
+  const extra=m%5, m5=m-m%5, hn=STD[h%12], nn=STD[(h+1)%12];
+  const std="Es ist "+STDP[m5].replace("{h}",hn).replace("{n}",nn)+(extra?` (+${extra} min)`:"");
+  el("say").firstChild.textContent=s;
+  el("std").textContent="Standard German: "+std+"."+(st.bday?" Birthday: “Alles Gute, Mama”.":"");
+  el("hhmm").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+  el("t").value=st.mins;
+  el("now").setAttribute("aria-pressed",String(st.live));
+  el("play").setAttribute("aria-pressed",String(st.play));
+  el("play").textContent=st.play?"Pause":"Play the day";
+  el("st-t").setAttribute("aria-pressed",String(st.style==="t"));
+  el("st-m").setAttribute("aria-pressed",String(st.style==="m"));
+}
+function nowMins(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+let timer=null;
+function stopPlay(){st.play=false;if(timer){clearInterval(timer);timer=null}}
+
+el("t").addEventListener("input",e=>{st.mins=+e.target.value;st.live=false;stopPlay();render()});
+el("now").addEventListener("click",()=>{stopPlay();st.live=true;st.mins=nowMins();render()});
+el("play").addEventListener("click",()=>{
+  if(st.play){stopPlay();render();return}
+  st.play=true;st.live=false;
+  timer=setInterval(()=>{st.mins=(st.mins+1)%1440;render()},90);
+  render();
+});
+el("st-t").addEventListener("click",()=>{st.style="t";render()});
+el("st-m").addEventListener("click",()=>{st.style="m";render()});
+el("bday").addEventListener("change",e=>{st.bday=e.target.checked;render()});
+const tick=setInterval(()=>{if(st.live){st.mins=nowMins();render()}},10000);
+
+st.mins=nowMins();
+render();
+}
+</script>
+</body>
+</html>

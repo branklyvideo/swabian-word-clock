@@ -23,7 +23,7 @@ class Region:
     cols: range
 
 
-TEST_REGION = Region(range(9, 12), range(0, 7))
+TEST_REGION = Region(range(9, 11), range(3, 7))   # 2 x 4 cells: L Z V K / N E P G
 
 
 def _grid_width(d: Dims) -> float:
@@ -98,7 +98,10 @@ def build_leds(d: Dims = DEFAULT, region: Region | None = None) -> list[Led]:
         if region is not None:
             x0 = d.grid_x0 + region.cols.start * d.pitch_x
             x1 = d.grid_x0 + region.cols.stop * d.pitch_x
-            leds = [l for l in leds if x0 < l.x < x1]
+            clear = d.led_body / 2 + d.grid_wall / 2 + d.led_clear
+            # the test piece has its own wall at the region edges: LEDs it would crowd stay off
+            leds = [l if min(l.x - x0, x1 - l.x) >= clear - 1e-9 else replace(l, used=False, weight=0)
+                    for l in leds if x0 < l.x < x1]
         chain.extend(leds if i % 2 == 0 else reversed(leds))
     if region is None:
         for key in ("D4", "D3", "D2", "D1"):

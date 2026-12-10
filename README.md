@@ -1,12 +1,14 @@
 # Swabian word clock: case, face and back plate generator
 
 A Python generator for a 13 x 12 letter word clock. It writes the print files for the face
-(black and white PLA, printed face-down), the laser file for the 3 mm plywood back plate,
+(black and clear or white PETG, printed face-down), the laser file for the 3 mm plywood back plate,
 LED maps for the firmware, and PNG previews.
 
-Geometry: 350 x 350 mm face, 25 mm cell pitch, case depth 44.2 mm (1.2 face + 25 chamber +
-3 back plate + 15 electronics bay). LEDs: SK6812 RGBW, 60 LEDs/m. The clock has 234 LEDs
-(230 in the rows + 4 corner dots); the test piece has 31.
+Geometry: 350 x 350 mm face, 25 mm cell pitch, case depth 45.2 mm (2.2 face + 25 chamber +
+3 back plate + 15 electronics bay). Behind the face, a 0.4 mm clear (or white) backing fills
+every letter cell, cut by the chamber walls. A thinner face let light through tiny gaps
+between the printed lines; 2.2 mm with the backing (test sample 9) closed them. LEDs: SK6812 RGBW, 60 LEDs/m. The clock has 234 LEDs
+(230 in the rows + 4 corner dots); the test piece has 12.
 
 ## 1. Generate
 
@@ -21,16 +23,24 @@ Files appear in `out/` (use `--out DIR` to change it). Options, all in mm:
 | Flag | Default | Meaning |
 |---|---|---|
 | `--depth` | 25 | chamber depth |
-| `--face-t` | 1.2 | face thickness |
-| `--diffuser` | 0 | diffuser layer thickness |
+| `--face-t` | 2.2 | face thickness |
+| `--diffuser` | 0.4 | clear/white backing behind the letter cells |
 | `--strip-w` | 12 | LED strip width (measure your strip) |
 | `--notch-h` | 1.0 | height of the wall notches for the strips |
 
 Output files:
 
 - `face_black.stl`, `face_white.stl`: the clock.
-- `test_black.stl`, `test_white.stl`: test piece (rows 9 to 11, columns 0 to 6).
-- `backplate.svg`, `test_backplate.svg`: laser files.
+- `test_black.stl`, `test_white.stl`: test piece, 2 rows x 4 cells (rows 9 and 10,
+  columns 3 to 6: "L Z V K" over "N E P G"), about 118 x 68 mm. It holds part of the lit
+  word ZEHNE, a filler next to it, and the hidden letters L (right above ZEHNE) and G.
+  Two strip pieces of 6 LEDs each.
+- `face.3mf`, `test.3mf`: the same black and white parts combined into one PrusaSlicer
+  object each, with the toolheads already assigned.
+- `backplate.svg`, `test_backplate.svg`: laser files for 3 mm plywood.
+- `backplate.3mf`, `test_backplate.3mf`: the same plates to print instead (3 mm, black
+  PETG, on tool 2). Same holes; the strip outlines, LED ticks and arrows are 0.4 mm deep
+  grooves in the LED side, which faces up on the bed. Print as is, don't flip it.
 - `led_map.json`, `test_led_map.json`: LED positions, chain order, rows, word keys.
 - `preview_front.png` (example time 7:17), `preview_birthday.png` (7:17 plus the message),
   `preview_internals.png`.
@@ -41,19 +51,25 @@ The meshes are already in print orientation (face-down, Z = 0 is the front) and 
 coordinates. Do not rotate or mirror them. The test piece is not re-centred; PrusaSlicer
 places it.
 
-1. Select `*_black.stl` and `*_white.stl` together and click Add (for the test piece, the
-   two `test_*` files).
-2. Answer **Yes** to "multi-part object".
-3. Assign the black part to the black-PLA tool and the white part to the white-PLA tool.
-4. Use a textured or satin sheet, 0.2 mm layers, no supports.
-5. Turn the wipe tower **off** and **ooze prevention on**, for the test piece and the full
+1. Open `test.3mf` (test piece) or `face.3mf` (full clock). Each is one object with two
+   parts: "white" (the letters, clear or white PETG) on tool 1 and "black" on tool 2. If
+   your toolheads are loaded the other way round, rebuild with
+   `--black-tool 1 --white-tool 2`, or change the part's extruder in PrusaSlicer's object
+   list.
+   - Alternative: select `*_black.stl` and `*_white.stl` together, click Add, answer
+     **Yes** to "multi-part object", then assign the black and white parts to their tools.
+2. Use a textured or satin sheet, 0.2 mm layers, no supports.
+3. Turn the wipe tower **off** and **ooze prevention on**, for the test piece and the full
    face. A 350 mm part leaves no room for a tower on the XL's 360 mm bed.
 
 Seen from the top in PrusaSlicer the letters look mirrored. That is correct: the face is
 printed face-down, so they read normally from the bottom view and from the front of the
 finished clock.
 
-## 3. Laser (LightBurn)
+## 3. Back plate: laser (LightBurn) or print
+
+To print it instead of cutting it, use `backplate.3mf` (or `test_backplate.3mf`) and skip
+the laser steps below. The strip tape sticks well to PETG, so no sealing coat is needed.
 
 The SVG is drawn from the LED side. The full plate is 343.5 mm square.
 
@@ -73,8 +89,8 @@ What is on the plate:
   direction.
 
 Two more holes are in the bottom side wall of the case (already in the STL), inside the
-15 mm electronics bay: Ø6 for the BH1750 light sensor (x = 175) and Ø11 for the 5.5 x 2.1 mm
-panel DC socket (x = 235).
+15 mm electronics bay: Ø6 for the BH1750 light sensor (x = 175) and a 13 x 7 mm opening for
+the USB-C power socket (x = 235, centred 3.2 mm behind the back plate).
 
 ## 4. Mounting the LED strips
 
@@ -114,9 +130,34 @@ plate 3 + head). The screw shank must be 4.2 mm or thinner and the head 7.5 mm o
 The keyholes are in the top margin of the back plate: keep the electronics in the bay clear
 of the screws there.
 
-Electronics: the DC jack's nut must be 14 mm across corners or smaller (the hole centre is
-7.5 mm from the plate back and from the rim). Pack the case face-down in foam for the
-flight.
+Power is USB-C: a USB-C power breakout board with 5.1 kOhm resistors on CC1 and CC2 (without
+them a USB-C charger stays off), fed by any USB-C charger of 15 W or more (5 V, 3 A). Wire
+its VBUS and GND to the 5 V rail (1000 uF capacitor across it) that feeds the strips and the
+ESP32's 5V pin; CC1, CC2, D+ and D- stay unconnected. The plate and opening fit the 20 x 15 mm
+breakout with the socket on its edge and two 2 mm holes: it lies flat on the back of the
+plate, socket against the inside of the bottom wall, held by two M2 x 8 screws and nuts
+through the plate's two M2 holes (x = 227.5 and 242.5 mm). The plug's grip reaches in
+through the 13 x 7 mm opening. Cover the board's always-on power LED with black tape (or
+remove the resistor next to it), so no light gets into the bay. The firmware caps the LEDs
+at 2.5 A. When you
+program the ESP32 over its own USB port, unplug the USB-C power first (or update over WiFi).
+
+Time: the DS3231 keeps the time (stored as UTC; the firmware applies German summer and
+winter time). Set it once from your phone on the clock's setup page, or let the DCF77
+receiver correct it every night; WiFi is optional.
+
+DCF77 receiver (DCF-1060N-03A, CME6005 chip, 60 x 10 mm antenna rod, 25 x 11.5 mm board):
+it goes in the top margin on the back of the plate, between the two keyholes, as far as
+possible from the ESP32 and the USB-C board at the bottom. The plate has six zip-tie slots
+for it: two straps for the rod (x = 140 and 176 mm, on the bare ferrite at both ends, not
+over the copper coil) and one for the board (x = 205.5 mm); rod at x 128 to 188, board at
+x 193 to 218, both centred on y = 14 mm. The coil's wires are very thin: never pull on them.
+Wiring: VDD to the ESP32's 3.3V pin (not 5 V), G to GND, T to a free ESP32 input, P to GND
+(P low = receiver on). Twist the T and G wires together on the way down to the ESP32.
+DCF77 cannot be received in the US; reception is checked in Germany. If it is poor there,
+the clock simply keeps running on the DS3231.
+
+Pack the case face-down in foam for the flight.
 
 ## 5. Test lighting with WLED
 
@@ -124,12 +165,14 @@ No firmware work is needed for the test piece.
 
 1. Flash WLED from https://install.wled.me (Chrome or Edge).
 2. In LED preferences set the type to SK6812 RGBW and the LED count to `led_count` from
-   `test_led_map.json` (31). Wire ESP32 GPIO, then a level shifter, to the strip's DIN at
+   `test_led_map.json` (12). Wire ESP32 GPIO, then a level shifter, to the strip's DIN at
    index 0, and 5 V and GND to the strip.
 3. Make segments from `test_led_map.json`, `keys`. A key's indices may not be one
    contiguous range (the message letters, `MSG`, are spread over several rows), so make one
    segment per contiguous run of indices.
-4. Light one key at a time (for example `H10`, the word ZEHNE) and check the others stay dark.
+4. Light one key at a time (`H10`, part of the word ZEHNE; `MSG`, the hidden L and G) and
+   check the others stay dark. The LED nearest the piece's left edge stays off on purpose:
+   the test piece's own edge wall would crowd it.
 
 ## 6. What to check on the test piece
 
@@ -138,16 +181,15 @@ No firmware work is needed for the test piece.
 - **Message letters and fillers next to the lit ZEHNE stay completely dark.**
 - Brightness is even between ZEHNE and the single letters.
 - No white specks on the black face.
-- With the clock off, in daylight, the message letters look the same as the filler letters
-  (relevant once a diffuser is used).
+- With the clock off, in daylight, the message letters look the same as the filler letters.
 
 Note any adjustment and the flag that changes it:
 
 | Problem | Try |
 |---|---|
-| Hotspots behind letters | `--depth` larger, or `--diffuser` above 0 |
+| Hotspots behind letters | `--depth` larger, or a thicker `--diffuser` |
 | Light bleeds between chambers | measure the strip thickness and rebuild with `--notch-h` = thickness + 0.2; seal the notches; make sure the plate sits flat on the wall tops; consider a black-PCB strip |
-| Letters too dim | `--face-t` smaller, `--depth` smaller |
+| Letters too dim | `--depth` smaller (keep `--face-t` at 2.2 or more, thinner faces let light through between the printed lines) |
 | Strips do not fit between the walls | `--strip-w`, `--notch-h` |
 
 Fillers next to lit words may get a little notch light; judge that on the test piece.

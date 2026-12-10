@@ -6,7 +6,7 @@ from dataclasses import dataclass
 class Dims:
     outer: float = 350.0
     wall: float = 3.0
-    face_t: float = 1.2
+    face_t: float = 2.2          # sample 9: thick enough that perimeter/infill pinholes no longer line up
     pitch_x: float = 25.0
     pitch_y: float = 25.0
     grid_x0: float = 12.5
@@ -21,7 +21,7 @@ class Dims:
     led_clear: float = 1.5
     strip_w: float = 12.0
     notch_h: float = 1.0
-    diffuser_t: float = 0.0
+    diffuser_t: float = 0.4      # clear backing behind every cell (cut by the walls)
     dot_d: float = 4.0
     dot_box: float = 10.0
     dot_inset: float = 12.5

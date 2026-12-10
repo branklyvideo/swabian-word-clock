@@ -3,7 +3,13 @@ from clock.dims import DEFAULT, INNER_POSTS, POSTS, all_posts, dot_centers
 
 
 def test_derived_values():
-    assert DEFAULT.case_depth == pytest.approx(44.2)
+    assert DEFAULT.case_depth == pytest.approx(45.2)
+
+
+def test_face_matches_sample_9():
+    # 2026-12-10: the 2.2 mm face + 0.4 mm clear backing (sample 9) closed the pinholes
+    assert DEFAULT.face_t == pytest.approx(2.2)
+    assert DEFAULT.diffuser_t == pytest.approx(0.4)
     assert DEFAULT.notch_w == pytest.approx(13.0)
 
 

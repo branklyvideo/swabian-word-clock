@@ -5,8 +5,10 @@ from dataclasses import replace
 from pathlib import Path
 
 from .backplate import backplate_svg
+from .backplate3d import backplate_body
 from .case3d import black_body, white_body
 from .dims import DEFAULT
+from .export3mf import write_3mf
 from .leds import TEST_REGION, build_leds, led_map
 from .phrases import words_for
 from .preview import render_front, render_internals
@@ -23,8 +25,11 @@ def build(a) -> None:
     out.mkdir(parents=True, exist_ok=True)
     stats = {}
     for prefix, region in (("face", None), ("test", TEST_REGION)):
-        black_body(d, region).export(out / f"{prefix}_black.stl")
-        white_body(d, region).export(out / f"{prefix}_white.stl")
+        black, white = black_body(d, region), white_body(d, region)
+        black.export(out / f"{prefix}_black.stl")
+        white.export(out / f"{prefix}_white.stl")
+        write_3mf(out / f"{prefix}.3mf", prefix,
+                  [("black", black, a.black_tool), ("white", white, a.white_tool)])
         leds = build_leds(d, region)
         m = led_map(leds, d)
         stats["clock" if region is None else "test piece"] = (len(leds), sum(1 for l in leds if l.used))
@@ -32,6 +37,8 @@ def build(a) -> None:
         (out / name).write_text(json.dumps(m, indent=2), encoding="utf-8")
         svg = "backplate.svg" if region is None else "test_backplate.svg"
         (out / svg).write_text(backplate_svg(d, region), encoding="utf-8")
+        plate = "backplate" if region is None else "test_backplate"   # printable version, LED side up
+        write_3mf(out / f"{plate}.3mf", plate, [("backplate", backplate_body(d, region), a.black_tool)])
     keys = set(words_for(7, 17, "schwaebisch"))
     render_front(out / "preview_front.png", lit_keys=keys, msg=False, d=d)
     render_front(out / "preview_birthday.png", lit_keys=keys, msg=True, d=d)
@@ -54,6 +61,8 @@ def main(argv=None) -> None:
     b.add_argument("--diffuser", type=float, default=DEFAULT.diffuser_t, help="diffuser layer thickness, mm")
     b.add_argument("--strip-w", type=float, default=DEFAULT.strip_w, help="LED strip width, mm")
     b.add_argument("--notch-h", type=float, default=DEFAULT.notch_h, help="wall notch height, mm")
+    b.add_argument("--black-tool", type=int, default=2, help="toolhead/extruder number for the black face in the 3MF")
+    b.add_argument("--white-tool", type=int, default=1, help="toolhead/extruder number for the letters (clear or white) in the 3MF")
     b.set_defaults(func=build)
     a = p.parse_args(argv)
     a.func(a)

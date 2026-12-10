@@ -13,7 +13,7 @@ from .dims import DEFAULT, Dims, all_posts, dot_centers
 from .leds import Region
 
 SENSOR_HOLE = (175.0, 6.0)   # (x, diameter)
-DC_HOLE = (235.0, 11.0)
+USB_C = (235.0, 13.0, 7.0)   # (x, width, height): fits a USB-C plug's overmold, power input
 
 
 def _polys(geom):
@@ -78,7 +78,12 @@ def _geoms(d: Dims, region: Region | None):
         letters = letters.intersection(grid)
         dots = MultiPolygon()
         walls = unary_union([walls.intersection(clip), ring])
-        notches = notches.intersection(clip)
+        # the strips run under the test piece's own left/right wall on every row: notch it there too
+        nw, nh = d.grid_wall + 0.4, d.notch_w
+        rows = sorted({r for r in range(L.ROWS) if grid.bounds[1] < d.row_center_y(r) < grid.bounds[3]})
+        edge = [box(x - nw / 2, d.row_center_y(r) - nh / 2, x + nw / 2, d.row_center_y(r) + nh / 2)
+                for r in rows for x in (grid.bounds[0], grid.bounds[2])]
+        notches = unary_union([notches.intersection(clip), *edge])
     return outline, letters, dots, walls, notches
 
 
@@ -99,8 +104,15 @@ def black_body(d: Dims = DEFAULT, region: Region | None = None) -> trimesh.Trime
                 .translate([px, py, wall_top - d.insert_depth])
             body = body + (post - hole)
         zc = wall_top + d.plate_t + d.bay / 2
-        for x, dia in (SENSOR_HOLE, DC_HOLE):
-            body = body - _hole_cutter(_teardrop(x, zc, dia, d.case_depth - 1.0), d.outer + 1.0, d.wall + 2.0)
+        x, dia = SENSOR_HOLE
+        body = body - _hole_cutter(_teardrop(x, zc, dia, d.case_depth - 1.0), d.outer + 1.0, d.wall + 2.0)
+        # USB-C: centred 3.2 mm behind the back plate = the socket of the breakout lying flat on the
+        # plate (1.6 mm PCB + half of the 3.2 mm socket); the plug's overmold reaches in through it
+        x, w, h = USB_C
+        zu, r = wall_top + d.plate_t + 3.2, h / 2
+        usb = unary_union([box(x - w / 2 + r, zu - r, x + w / 2 - r, zu + r),
+                           Point(x - w / 2 + r, zu).buffer(r, 48), Point(x + w / 2 - r, zu).buffer(r, 48)])
+        body = body - _hole_cutter(usb, d.outer + 1.0, d.wall + 2.0)
     return _to_trimesh(body)
 
 

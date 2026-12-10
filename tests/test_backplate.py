@@ -71,13 +71,13 @@ def test_strips_match_led_map():
 
 def test_test_plate():
     r = _root(region=TEST_REGION)
-    assert len(_by_class(r, "score strip")) == 3
-    assert len(_by_class(r, "score arrow")) == 3
-    assert len(_by_class(r, "cut wire")) == 6
+    assert len(_by_class(r, "score strip")) == len(TEST_REGION.rows)
+    assert len(_by_class(r, "score arrow")) == len(TEST_REGION.rows)
+    assert len(_by_class(r, "cut wire")) == 2 * len(TEST_REGION.rows)
     assert not _by_class(r, "cut post") and not _by_class(r, "cut dot") and not _by_class(r, "cut keyhole")
     assert {e.get("r") for e in _by_class(r, "cut wire")} == {"2"}
-    # grid x 12.5..187.5 grown by 5.75
-    assert r.get("viewBox") == "6.75 " + r.get("viewBox").split(" ", 1)[1]
+    # region grid starts at x = 12.5 + 3 * 25 = 87.5, grown by 5.75
+    assert r.get("viewBox").split(" ")[0] == "81.75"
     ticks = sorted(round(float(e.get("x1")), 2) for e in r.iter() if "led-tick" in (e.get("class") or ""))
     assert ticks == sorted(round(l.x, 2) for l in build_leds(region=TEST_REGION))
 
@@ -93,3 +93,21 @@ def test_wire_holes_clear_of_strips():
                 dx = max(x0 - cx, 0, cx - x1)
                 dy = max(y0 - cy, 0, cy - y1)
                 assert (dx * dx + dy * dy) ** 0.5 > rad
+
+
+def test_usb_breakout_screw_holes():
+    # the 20 x 15 mm USB-C breakout lies on the plate, socket against the bottom wall at x = 235;
+    # its two 2 mm holes are 15 mm apart, 2.7 mm from the socket edge -> M2 clearance holes
+    holes = {(round(float(c.get("cx")), 2), round(float(c.get("cy")), 2), c.get("r"))
+             for c in _root().iter("{http://www.w3.org/2000/svg}circle") if c.get("class") == "cut usb"}
+    assert holes == {(227.5, 344.3, "1.2"), (242.5, 344.3, "1.2")}
+    assert not [c for c in _root(region=TEST_REGION).iter() if c.get("class") == "cut usb"]
+
+
+def test_dcf77_zip_tie_slots():
+    # DCF77 antenna (60 x 10 mm rod, centre line y = 14, x 128..188) and its 25 x 11.5 mm board
+    # (x 193..218) lie in the top margin between the keyholes; two zip-tie slots per strap
+    slots = sorted((round(float(p.get("data-x")), 2), round(float(p.get("data-y")), 2))
+                   for p in _root().iter() if p.get("class") == "cut tie")
+    assert slots == [(140.0, 7.0), (140.0, 21.0), (176.0, 7.0), (176.0, 21.0), (205.5, 6.25), (205.5, 21.75)]
+    assert not [p for p in _root(region=TEST_REGION).iter() if p.get("class") == "cut tie"]
