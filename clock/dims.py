@@ -14,20 +14,21 @@ class Dims:
     chamber_depth: float = 25.0
     grid_wall: float = 1.2
     plate_t: float = 3.0
-    bay: float = 15.0
+    bay: float = 30.0            # 2026-12-12: deeper, so the clock also stands on a table
     cap_height: float = 14.0
     led_pitch: float = 1000 / 60
     led_body: float = 5.0
     led_clear: float = 1.5
-    strip_w: float = 12.0
+    strip_w: float = 10.0        # BTF-LIGHTING WS2812B, 60/m, IP30: measure yours with calipers
     notch_h: float = 1.0
     diffuser_t: float = 0.4      # clear backing behind every cell (cut by the walls)
+    cover_t: float = 3.0         # printed back cover on the rear edge of the walls
     dot_d: float = 4.0
     dot_box: float = 10.0
     dot_inset: float = 12.5
     post_d: float = 9.0
-    insert_d: float = 4.0
-    insert_depth: float = 6.0
+    pilot_d: float = 2.6         # self-tapping M3 straight into the printed post, no insert
+    pilot_depth: float = 12.0
     plate_hole_d: float = 3.4
     plate_clear: float = 0.25
     font: str = "C:/Windows/Fonts/bahnschrift.ttf"
@@ -39,6 +40,10 @@ class Dims:
     @property
     def case_depth(self) -> float:
         return self.face_t + self.chamber_depth + self.plate_t + self.bay
+
+    @property
+    def total_depth(self) -> float:
+        return self.case_depth + self.cover_t
 
     def cell_rect(self, row: int, col: int) -> tuple[float, float, float, float]:
         x0 = self.grid_x0 + col * self.pitch_x
@@ -52,7 +57,10 @@ class Dims:
 DEFAULT = Dims()
 
 POSTS = [(60.0, 12.5), (290.0, 12.5), (60.0, 337.5), (290.0, 337.5)]   # margin posts
-INNER_POSTS = [(162.5, 225.0), (150.0, 275.0), (312.5, 50.0)]           # in dead grid regions
+INNER_POSTS = [(162.5, 225.0), (150.0, 275.0), (312.5, 50.0),          # in dead grid regions
+               # 2026-12-12: on row lines between letters (also in lit chambers; the shadow falls on black face)
+               (62.5, 75.0), (187.5, 75.0), (287.5, 75.0), (62.5, 175.0), (187.5, 175.0),
+               (287.5, 175.0), (62.5, 275.0), (287.5, 275.0)]
 
 
 def all_posts() -> list[tuple[float, float]]:

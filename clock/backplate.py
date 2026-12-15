@@ -13,16 +13,17 @@ from .dims import DEFAULT, Dims, all_posts, dot_centers
 from .leds import Region, build_leds, led_map
 
 CUT, SCORE = "#FF0000", "#0000FF"
-KEYHOLES = [(115.0, 19.5), (235.0, 19.5)]
+KEYHOLES = [(115.0, 19.5), (235.0, 19.5)]      # in the back COVER since 2026-12-12 (cover3d), not the LED plate
 KEYHOLE_D, KEYHOLE_SLOT_W, KEYHOLE_SLOT_L = 8.0, 4.5, 9.0
 ARROW = 4.0
 DOT_HOLE_D = 6.0
-# USB-C power breakout (20 x 15 mm, socket on its edge against the bottom wall at x = 235):
-# two 2 mm mounting holes, 15 mm apart, 2.7 mm in from the socket edge -> M2 clearance holes
-USB_HOLES = [(227.5, 344.3), (242.5, 344.3)]
-USB_HOLE_D = 2.4
-# DCF77 receiver in the top margin, between the keyholes and away from the electronics at the
-# bottom: 60 x 10 mm antenna rod (x 128..188) and 25 x 11.5 mm board (x 193..218), centre line
+# USB-C power board ("lonely binary", 24.2 x 19.2 mm, measured 2026-12-14), lying flat on the back of
+# the plate with its socket front against the bottom wall at x = 175 (centred): two mounting holes
+# 16 mm apart, their centres 5.0 mm behind the socket front -> M3 clearance holes (M3 x 8 + nut).
+# Board underside to socket top measured 4.8 mm, which is what the face's wall opening expects.
+USB_HOLES = [(167.0, 342.0), (183.0, 342.0)]
+USB_HOLE_D = 3.4
+# DCF77 receiver in the top margin, away from the electronics in the lower half of the cover: 60 x 10 mm antenna rod (x 128..188) and 25 x 11.5 mm board (x 193..218), centre line
 # y = 14. Zip-tie slots above and below each strap point.
 TIES = [(140.0, 7.0), (140.0, 21.0), (176.0, 7.0), (176.0, 21.0), (205.5, 6.25), (205.5, 21.75)]
 TIE_W, TIE_H = 4.0, 1.8
@@ -46,7 +47,7 @@ class PlateLayout:
     ticks: list[tuple[float, float, float]]              # (x, y_from, y_to), one per LED
 
 
-def _keyhole_shape(cx: float, cy: float) -> Polygon:
+def keyhole_shape(cx: float, cy: float) -> Polygon:
     slot_end = cy - KEYHOLE_SLOT_L
     r = KEYHOLE_SLOT_W / 2
     return unary_union([
@@ -89,8 +90,8 @@ def plate_layout(d: Dims = DEFAULT, region: Region | None = None) -> PlateLayout
         posts=list(all_posts()) if full else [],
         wires=[(x, d.row_center_y(row["row"]) + d.strip_w / 2 + 3.5, wire_d) for row in rows for x in wire_xs],
         dots=list(dot_centers(d).values()) if full else [],
-        keyholes_xy=list(KEYHOLES) if full else [],
-        keyholes=[_keyhole_shape(x, y) for x, y in KEYHOLES] if full else [],
+        keyholes_xy=[],          # the keyholes are in the back cover now
+        keyholes=[],
         usb_holes=list(USB_HOLES) if full else [],
         ties=list(TIES) if full else [],
         strips=[(row["strip_start_x"], d.row_center_y(row["row"]) - d.strip_w / 2,

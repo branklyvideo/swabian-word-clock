@@ -4,7 +4,7 @@ import sys
 
 NAMES = {"face_black.stl", "face_white.stl", "test_black.stl", "test_white.stl",
          "face.3mf", "test.3mf", "backplate.3mf", "test_backplate.3mf", "backplate.svg",
-         "test_backplate.svg", "led_map.json", "test_led_map.json", "preview_front.png",
+         "test_backplate.svg", "led_map.json", "test_led_map.json", "preview_front.png", "cover.3mf", "foot.3mf", "spacers.3mf",
          "preview_birthday.png", "preview_internals.png"}
 
 

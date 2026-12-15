@@ -120,8 +120,8 @@ def conn(pins, title, dest, side):
     return title, dest
 
 notes = []
-notes.append(conn([(22, 1, "5V"), (22, 2, "GND")], "J1", "power in, from the USB-C board (VBUS, GND)", "r"))
-notes.append(conn([(22, 4, "5V"), (22, 5, "GND")], "J3", "5 V / GND feed to the strip rows (thicker wire)", "r"))
+notes.append(conn([(22, 1, "5V"), (22, 2, "GND")], "J1", "power in, from both USB-C boards, each through its own 1N5822 diode", "r"))
+notes.append(conn([(22, 4, "5V"), (22, 5, "GND")], "J3", "5 V to the left power runner, GND to the right one (0.5 mm²)", "r"))
 notes.append(conn([(22, 7, "DATA"), (22, 8, "GND"), (22, 9, "5V")], "J2", "LED strip, row 0 start (DIN, GND, 5V)", "r"))
 notes.append(conn([(2, 16, "VCC"), (3, 16, "GND"), (4, 16, "SCL"), (5, 16, "SDA")], "J5", "BH1750 light sensor", "d"))
 notes.append(conn([(7, 16, "VCC"), (8, 16, "GND"), (9, 16, "SCL"), (10, 16, "SDA")], "J6", "DS3231 clock module", "d"))
@@ -173,7 +173,7 @@ y -= 0.015
 line("Notes", 12, True, dy=0.038)
 for txt in (
     "• ESP32-C3 SuperMini assumed: check its pin labels. Solder it",
-    "   flat (no tall sockets): the bay behind the plate is 15 mm deep.",
+    "   flat: the board sits on 6 mm posts inside the back cover (bay 30 mm).",
     "• LED data: IO5 → 74AHCT125 gate 4 (4A in, 4Y out) → R1 330 Ω → DIN.",
     "   4OE to GND switches that gate on. Unused gates 1–3:",
     "   their OE and A pins go to 5 V (bare wire), outputs stay free.",

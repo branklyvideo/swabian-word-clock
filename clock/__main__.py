@@ -7,6 +7,8 @@ from pathlib import Path
 from .backplate import backplate_svg
 from .backplate3d import backplate_body
 from .case3d import black_body, white_body
+from .cover3d import cover_body, spacers_body
+from .foot3d import foot_body
 from .dims import DEFAULT
 from .export3mf import write_3mf
 from .leds import TEST_REGION, build_leds, led_map
@@ -39,6 +41,10 @@ def build(a) -> None:
         (out / svg).write_text(backplate_svg(d, region), encoding="utf-8")
         plate = "backplate" if region is None else "test_backplate"   # printable version, LED side up
         write_3mf(out / f"{plate}.3mf", plate, [("backplate", backplate_body(d, region), a.black_tool)])
+    # back cover (closes the bay, so the clock can also stand on a table), printed outer face down
+    write_3mf(out / "cover.3mf", "cover", [("cover", cover_body(d), a.black_tool)])
+    write_3mf(out / "foot.3mf", "foot", [("foot", foot_body(d), a.black_tool)])   # lies on its side
+    write_3mf(out / "spacers.3mf", "spacers", [("spacers", spacers_body(d), a.black_tool)])  # 6, upright
     keys = set(words_for(7, 17, "schwaebisch"))
     render_front(out / "preview_front.png", lit_keys=keys, msg=False, d=d)
     render_front(out / "preview_birthday.png", lit_keys=keys, msg=True, d=d)

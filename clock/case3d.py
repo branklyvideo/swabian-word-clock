@@ -12,8 +12,8 @@ from . import layout as L
 from .dims import DEFAULT, Dims, all_posts, dot_centers
 from .leds import Region
 
-SENSOR_HOLE = (175.0, 6.0)   # (x, diameter)
-USB_C = (235.0, 13.0, 7.0)   # (x, width, height): fits a USB-C plug's overmold, power input
+SENSOR_HOLE = (260.0, 6.0)   # (x, diameter), in the TOP wall: standing on a table must not cover it
+USB_C = (175.0, 13.0, 7.0)   # (x, width, height) in the bottom wall, centred: fits a USB-C plug's overmold
 
 
 def _polys(geom):
@@ -39,6 +39,15 @@ def _to_trimesh(m: m3.Manifold) -> trimesh.Trimesh:
     t = trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties[:, :3], dtype=np.float64),
                         faces=np.asarray(mesh.tri_verts), process=True)
     return t
+
+
+def _to_trimesh_exact(m: m3.Manifold) -> trimesh.Trimesh:
+    """Like _to_trimesh, but keeps manifold's mesh as it is. trimesh's vertex welding can merge
+    near-coincident vertices (e.g. where a countersink cone meets a hole) and tear a closed
+    body open; the manifold output is already closed and indexed."""
+    mesh = m.to_mesh()
+    return trimesh.Trimesh(vertices=np.asarray(mesh.vert_properties[:, :3], dtype=np.float64),
+                           faces=np.asarray(mesh.tri_verts), process=False)
 
 
 def _teardrop(x: float, zc: float, diameter: float, z_max: float) -> Polygon:
@@ -99,13 +108,14 @@ def black_body(d: Dims = DEFAULT, region: Region | None = None) -> trimesh.Trime
 
     if region is None:
         for px, py in all_posts():
-            post = m3.Manifold.cylinder(wall_top - d.face_t, d.post_d / 2, d.post_d / 2, 64).translate([px, py, d.face_t])
-            hole = m3.Manifold.cylinder(d.insert_depth + 1.0, d.insert_d / 2, d.insert_d / 2, 48) \
-                .translate([px, py, wall_top - d.insert_depth])
-            body = body + (post - hole)
+            body = body + m3.Manifold.cylinder(wall_top - d.face_t, d.post_d / 2, d.post_d / 2, 64) \
+                .translate([px, py, d.face_t])
+        for px, py in all_posts():   # drilled after all posts: some stand on a wall, which would refill the hole
+            body = body - m3.Manifold.cylinder(d.pilot_depth + 1.0, d.pilot_d / 2, d.pilot_d / 2, 32) \
+                .translate([px, py, wall_top - d.pilot_depth])
         zc = wall_top + d.plate_t + d.bay / 2
-        x, dia = SENSOR_HOLE
-        body = body - _hole_cutter(_teardrop(x, zc, dia, d.case_depth - 1.0), d.outer + 1.0, d.wall + 2.0)
+        x, dia = SENSOR_HOLE      # top wall: the cutter spans y -1 .. wall + 1
+        body = body - _hole_cutter(_teardrop(x, zc, dia, d.case_depth - 1.0), d.wall + 1.0, d.wall + 2.0)
         # USB-C: centred 3.2 mm behind the back plate = the socket of the breakout lying flat on the
         # plate (1.6 mm PCB + half of the 3.2 mm socket); the plug's overmold reaches in through it
         x, w, h = USB_C

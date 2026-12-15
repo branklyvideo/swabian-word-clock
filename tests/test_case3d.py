@@ -53,12 +53,18 @@ def test_test_piece_is_small():
     assert ext[0] < 200 and ext[1] < 100
 
 
-def test_bottom_wall_sensor_hole():
+def test_top_wall_sensor_hole():
+    # 2026-12-12: the light sensor looks up through the top wall, so a table can't cover it
     b = black_body()
     zc = D.face_t + D.chamber_depth + D.plate_t + D.bay / 2
-    y = D.outer - D.wall / 2
-    assert not b.contains([[175, y, zc]])[0]
-    assert b.contains([[205, y, zc]])[0]
+    assert not b.contains([[260, D.wall / 2, zc]])[0]
+    assert b.contains([[230, D.wall / 2, zc]])[0]
+    assert b.contains([[175, D.outer - D.wall / 2, zc]])[0]      # the old bottom position is closed
+
+
+def test_sensor_hole_clear_of_dcf77_and_standoff():
+    from clock.case3d import SENSOR_HOLE
+    assert 218 + 12 <= SENSOR_HOLE[0] <= 290 - 12     # DCF77 board ends at x 218, cover tube at x 290
 
 
 def test_bottom_wall_usb_c_opening():
@@ -67,7 +73,7 @@ def test_bottom_wall_usb_c_opening():
     from clock.case3d import USB_C
     b = black_body()
     x, w, h = USB_C
-    assert (x, w, h) == (235.0, 13.0, 7.0)
+    assert (x, w, h) == (175.0, 13.0, 7.0)
     zc = D.face_t + D.chamber_depth + D.plate_t + 3.2
     y = D.outer - D.wall / 2
     for dx, dz in ((0, 0), (-6.0, 0), (6.0, 0), (0, 3.2), (0, -3.2)):
@@ -76,23 +82,26 @@ def test_bottom_wall_usb_c_opening():
         assert b.contains([[x + dx, y, zc + dz]])[0], (dx, dz)
 
 
-def test_posts_have_insert_holes():
+def test_posts_have_pilot_holes():
+    # every post takes a self-tapping M3 in a 2.6 mm pilot hole, 12 mm deep
+    from clock.dims import all_posts
     b = black_body()
     wall_top = D.face_t + D.chamber_depth
-    px, py = 60.0, 12.5
-    assert not b.contains([[px, py, wall_top - 1]])[0]
-    assert b.contains([[px + 3.5, py, wall_top - 1]])[0]
-    assert b.contains([[px, py, wall_top - D.insert_depth - 1]])[0]
+    for px, py in all_posts():
+        assert not b.contains([[px, py, wall_top - 1]])[0], (px, py)
+        assert not b.contains([[px, py, wall_top - D.pilot_depth + 1]])[0], (px, py)
+        assert b.contains([[px + 2.5, py, wall_top - 1]])[0], (px, py)
+        assert b.contains([[px, py, wall_top - D.pilot_depth - 1]])[0], (px, py)
 
 
-def test_inner_posts_have_body_and_insert_hole():
+def test_inner_posts_have_body_and_pilot_hole():
     from clock.dims import INNER_POSTS
     b = black_body()
     wall_top = D.face_t + D.chamber_depth
     for px, py in INNER_POSTS:
         assert not b.contains([[px, py, wall_top - 1]])[0]
         assert b.contains([[px + 3.5, py, wall_top - 1]])[0]
-        assert b.contains([[px, py, wall_top - D.insert_depth - 1]])[0]
+        assert b.contains([[px, py, wall_top - D.pilot_depth - 1]])[0]
     tb = black_body(region=TEST_REGION)
     assert tb.volume < black_body().volume
 
@@ -109,8 +118,8 @@ def test_diffuser_covers_dead_cells():
 
 def test_teardrop_tip_leaves_solid_rim():
     b = black_body()
-    for x in (175.0, 235.0):   # sensor hole and the USB-C opening both keep the rim
-        assert b.contains([[x, D.outer - D.wall / 2, D.case_depth - 0.5]])[0]
+    assert b.contains([[260.0, D.wall / 2, D.case_depth - 0.5]])[0]          # sensor, top wall
+    assert b.contains([[175.0, D.outer - D.wall / 2, D.case_depth - 0.5]])[0]  # USB-C, bottom wall
 
 
 def test_diffuser_layer_for_case_and_test_piece():

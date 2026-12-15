@@ -57,7 +57,7 @@ def test_full_plate_features():
     r = _root()
     assert len(_by_class(r, "cut wire")) == 24
     assert len(_by_class(r, "cut dot")) == 4
-    assert len(_by_class(r, "cut keyhole")) == 2
+    assert len(_by_class(r, "cut keyhole")) == 0      # 2026-12-12: the keyholes moved to the back cover
     assert len(_by_class(r, "score arrow")) == 12
     assert len(_by_class(r, "score strip")) == 12
 
@@ -96,17 +96,18 @@ def test_wire_holes_clear_of_strips():
 
 
 def test_usb_breakout_screw_holes():
-    # the 20 x 15 mm USB-C breakout lies on the plate, socket against the bottom wall at x = 235;
-    # its two 2 mm holes are 15 mm apart, 2.7 mm from the socket edge -> M2 clearance holes
+    # the lonely binary USB-C board (24.2 x 19.2 mm, measured 2026-12-14) lies on the plate, socket
+    # front against the bottom wall at x = 175 (centred); its two holes are 16 mm apart, their centres
+    # 5.0 mm behind the socket front -> M3 clearance holes
     holes = {(round(float(c.get("cx")), 2), round(float(c.get("cy")), 2), c.get("r"))
              for c in _root().iter("{http://www.w3.org/2000/svg}circle") if c.get("class") == "cut usb"}
-    assert holes == {(227.5, 344.3, "1.2"), (242.5, 344.3, "1.2")}
+    assert holes == {(167.0, 342.0, "1.7"), (183.0, 342.0, "1.7")}
     assert not [c for c in _root(region=TEST_REGION).iter() if c.get("class") == "cut usb"]
 
 
 def test_dcf77_zip_tie_slots():
     # DCF77 antenna (60 x 10 mm rod, centre line y = 14, x 128..188) and its 25 x 11.5 mm board
-    # (x 193..218) lie in the top margin between the keyholes; two zip-tie slots per strap
+    # (x 193..218) lie in the top margin; two zip-tie slots per strap
     slots = sorted((round(float(p.get("data-x")), 2), round(float(p.get("data-y")), 2))
                    for p in _root().iter() if p.get("class") == "cut tie")
     assert slots == [(140.0, 7.0), (140.0, 21.0), (176.0, 7.0), (176.0, 21.0), (205.5, 6.25), (205.5, 21.75)]

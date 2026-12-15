@@ -4,8 +4,9 @@ A Python generator for a 13 x 12 letter word clock. It writes the print files fo
 (black and clear or white PETG, printed face-down), the laser file for the 3 mm plywood back plate,
 LED maps for the firmware, and PNG previews.
 
-Geometry: 350 x 350 mm face, 25 mm cell pitch, case depth 45.2 mm (2.2 face + 25 chamber +
-3 back plate + 15 electronics bay). Behind the face, a 0.4 mm clear (or white) backing fills
+Geometry: 350 x 350 mm face, 25 mm cell pitch, case depth 60.2 mm (2.2 face + 25 chamber +
+3 LED plate + 30 electronics bay), closed by a 3 mm printed back cover: 63.2 mm in all. It
+hangs on a wall or stands on a table on a small screw-on foot. Behind the face, a 0.4 mm clear (or white) backing fills
 every letter cell, cut by the chamber walls. A thinner face let light through tiny gaps
 between the printed lines; 2.2 mm with the backing (test sample 9) closed them. LEDs: SK6812 RGBW, 60 LEDs/m. The clock has 234 LEDs
 (230 in the rows + 4 corner dots); the test piece has 12.
@@ -25,7 +26,7 @@ Files appear in `out/` (use `--out DIR` to change it). Options, all in mm:
 | `--depth` | 25 | chamber depth |
 | `--face-t` | 2.2 | face thickness |
 | `--diffuser` | 0.4 | clear/white backing behind the letter cells |
-| `--strip-w` | 12 | LED strip width (measure your strip) |
+| `--strip-w` | 10 | LED strip width (measure your strip): sets the back plate rails and the wall notches |
 | `--notch-h` | 1.0 | height of the wall notches for the strips |
 
 Output files:
@@ -40,7 +41,18 @@ Output files:
 - `backplate.svg`, `test_backplate.svg`: laser files for 3 mm plywood.
 - `backplate.3mf`, `test_backplate.3mf`: the same plates to print instead (3 mm, black
   PETG, on tool 2). Same holes; the strip outlines, LED ticks and arrows are 0.4 mm deep
-  grooves in the LED side, which faces up on the bed. Print as is, don't flip it.
+  grooves in the LED side, which faces up on the bed. Print as is, don't flip it. Each strip
+  also gets two raised rails (0.6 mm high, 1.2 mm wide, strip width + 0.4 mm apart) that hold
+  it sideways, with a 1 mm gap beside every LED centre. The rails stop 0.8 mm short of every
+  chamber wall, so the walls still sit flat, and 3 mm short of each strip end for the wires.
+- `cover.3mf`: the back cover that closes the electronics bay (black PETG, tool 2, printed
+  outer face down, as the file is). It is held by six separate spacers (`spacers.3mf`); inside
+  are the ledge for the second USB-C board, two bosses for the foot and four posts for the
+  perfboard. Keyholes for hanging; see section 4.
+- `spacers.3mf`: the six spacers between LED plate and cover (Ø9 x 30 mm, a pilot hole at each
+  end), standing upright on the bed. Black PETG, tool 2.
+- `foot.3mf`: the table foot (black PETG, tool 2). It lies on its side in the file, so the
+  corner of the L is strong; print it as is.
 - `led_map.json`, `test_led_map.json`: LED positions, chain order, rows, word keys.
 - `preview_front.png` (example time 7:17), `preview_birthday.png` (7:17 plus the message),
   `preview_internals.png`.
@@ -61,6 +73,8 @@ places it.
 2. Use a textured or satin sheet, 0.2 mm layers, no supports.
 3. Turn the wipe tower **off** and **ooze prevention on**, for the test piece and the full
    face. A 350 mm part leaves no room for a tower on the XL's 360 mm bed.
+4. `backplate.3mf`, `cover.3mf` and `foot.3mf` are single black parts: print them in black
+   PETG on tool 2, as they are oriented in the files.
 
 Seen from the top in PrusaSlicer the letters look mirrored. That is correct: the face is
 printed face-down, so they read normally from the bottom view and from the front of the
@@ -81,16 +95,24 @@ What is on the plate:
 
 - Wire holes in the side channels, just below each row's strip level.
 - Four Ø6 holes for the corner-dot LEDs.
-- Two keyholes in the top margin, 120 mm apart.
-- Seven post holes (Ø3.4) for M3 x 8 screws: four in the margins and three inside the grid
-  at (162.5, 225), (150, 275) and (312.5, 50) mm. They go into M3 heat-set inserts (Ø4.0
-  holes, 6 mm deep) in the case posts. The test plate has no posts: tape or clamp it on.
+- No keyholes: they are in the back cover now.
+- Fifteen post holes (Ø3.4): four in the margins and eleven inside the grid. The posts
+  take self-tapping M3 screws in Ø2.6 pilot holes, 12 mm deep, so no heat-set inserts.
+  - Eight of the grid posts sit on row lines between letters, also inside lit words. Their
+    shadow falls on black face.
+  - Nine take M3 x 10 screws.
+  - At the six spacer positions (the four margin posts and (62.5, 175), (287.5, 175)) the
+    plate has 90° countersinks on its LED side. The spacers are screwed on there with
+    countersunk M3 x 8 from the LED side, heads flush, and the posts below only support the
+    plate.
+  - The test plate has no posts: tape or clamp it on.
 - Scored (blue) strip outlines with ticks at each LED centre and an arrow for the data
   direction.
 
-Two more holes are in the bottom side wall of the case (already in the STL), inside the
-15 mm electronics bay: Ø6 for the BH1750 light sensor (x = 175) and a 13 x 7 mm opening for
-the USB-C power socket (x = 235, centred 3.2 mm behind the back plate).
+Two more holes are in the case walls (already in the STL), beside the 30 mm electronics bay:
+- Ø6 for the BH1750 light sensor in the **top** wall (x = 260), so a table can't cover it
+- a 13 x 7 mm opening for the USB-C socket in the bottom wall, centred (x = 175, 3.2 mm
+  behind the LED plate)
 
 ## 4. Mounting the LED strips
 
@@ -102,16 +124,30 @@ last four LEDs of the chain (D4, D3, D2, D1).
 2. Cut each row's strip to the count in `led_map.json`, `rows[].count`, at the copper cut
    marks.
 3. Peel and stick it inside the scored outline. Every LED centre must sit on its tick, and
-   the arrows printed on the strip must point the same way as the scored arrow.
+   the arrows printed on the strip must point the same way as the scored arrow. On the
+   printed plate, drop the strip between the rails and line each LED up with the gaps in
+   both rails. Solder the wires to the strip ends first: PETG softens at about 80 °C.
 4. Press firmly and add a drop of CA glue at both ends.
 5. Wire the rows. On 10 of the 12 rows (all except rows 6 and 9) the strip ends and solder
    pads sit about 4 mm inside the outermost grid chambers, not in the side channel; on
    rows 6 and 9 the strip runs into the channel. So every jumper passes under the outer
    grid wall through the 1.0 mm edge notch. Use wire of 0.9 mm outer diameter or thinner
-   (28 to 30 AWG PTFE or Kynar) for the row-to-row data jumpers (DOUT of one row to DIN of
-   the next), through the wire holes. Feed 5 V and GND to the rows in parallel from the
-   electronics bay through the wire holes (thicker wire in the bay), so that no thin
-   jumper carries the current of the whole clock.
+   (28 to 30 AWG PTFE or Kynar) for everything that passes a notch. Between the rows,
+   only the data runs (DOUT of one row to DIN of the next).
+   - **Power runners:** one 0.5 mm² wire in each side groove of the LED side, **5 V on the
+     left and GND on the right**. Feeding each row's 5 V at one end and GND at the other
+     keeps the voltage along the row even, and 5 V and GND never meet at a tap.
+   - **Taps, on the bench first:** strip about 5 mm in the middle of the runner wire
+     without cutting it, wrap a thin wire round it, solder and insulate. Then press the
+     runner into its groove and fix it with a dab of hot glue every 10 cm. This keeps the
+     soldering iron away from the PETG.
+   - **Each row gets two thin wires:** one from the left runner through the left notch to
+     its 5 V pad, one from the right runner through the right notch to its GND pad.
+   - **Both runners** go down through the bottom wire hole on their side to J3 in the bay:
+     5 V on the left, GND on the right.
+   - **J2** brings the data plus 5 V and GND to the start of row 1.
+   - **Corner dots** take 5 V and GND from the nearest row end; every strip end has both
+     pads.
 6. Mount each corner-dot LED (a single LED cut from the strip) on the BACK of the plate,
    LED face down into the Ø6 hole, and wire it in the bay. The chain order after the last
    row is D4, D3, D2, D1.
@@ -125,18 +161,48 @@ last four LEDs of the chain (D4, D3, D2, D1).
 Darkness check: in a dark room, with the test plate's holes covered, nothing but the lit
 word may glow.
 
-Wall hanging: put two screws in the wall, 120 mm apart, sticking out about 20 mm (bay 15 +
-plate 3 + head). The screw shank must be 4.2 mm or thinner and the head 7.5 mm or smaller.
-The keyholes are in the top margin of the back plate: keep the electronics in the bay clear
-of the screws there.
+### Back cover, hanging and standing
+
+- **Screws (no heat-set inserts).** Self-tapping M3 go into Ø2.6 pilot holes:
+  - 9 x M3 x 10 for the LED plate, into the case posts
+  - 12 x M3 x 8 **countersunk** (DIN 965) for the six spacers:
+    - **before the LED plate goes on:** one from its LED side into each spacer, which then
+      stands on the back of the plate
+    - **later:** one from outside the cover into each spacer
+    - Both the plate and the cover have 90° countersinks there, so the heads sit flush and
+      the clock hangs flat.
+  - 2 x M3 x 12 for the foot
+- **Second USB-C board** on the ledge inside the cover, socket in the cover's opening, held
+  by 2 x M3 x 8 screws and nuts.
+- **Diodes.** Solder a 1N5822 diode inline at each USB-C board: VBUS to the anode, cathode
+  to the 5 V bus, in heat-shrink. Then both sockets can be plugged in at once safely.
+- **Perfboard** on the cover's four posts, with M2 self-tapping screws. The posts assume a
+  70 x 50 mm board with its holes 2.5 mm in from the edges: measure yours before printing
+  the cover.
+- **DS3231** on foam tape beside the perfboard.
+- **BH1750** glued behind the top-wall hole, with its chip over the hole.
+- **Cables** from the cover to the LED plate with plugs and about 20 cm of slack, so the
+  cover can lie beside the clock when it's open.
+- **WiFi label.** Stick a label with the clock's WiFi password on the cover.
+
+**Hanging:** two screws in the wall, 120 mm apart, sticking out about 7 mm (cover 3 + head).
+The screw shank must be 4.2 mm or thinner and the head 7.5 mm or smaller. Leave the foot off.
+
+**Standing:** screw the foot onto the cover's two bosses near the bottom (2 x M3 x 12). The
+clock leans back 15° on its back bottom edge and the foot, and needs about 15 cm of table or
+shelf depth. Plug the USB-C cable into the back socket.
 
 Power is USB-C: a USB-C power breakout board with 5.1 kOhm resistors on CC1 and CC2 (without
 them a USB-C charger stays off), fed by any USB-C charger of 15 W or more (5 V, 3 A). Wire
 its VBUS and GND to the 5 V rail (1000 uF capacitor across it) that feeds the strips and the
-ESP32's 5V pin; CC1, CC2, D+ and D- stay unconnected. The plate and opening fit the 20 x 15 mm
-breakout with the socket on its edge and two 2 mm holes: it lies flat on the back of the
-plate, socket against the inside of the bottom wall, held by two M2 x 8 screws and nuts
-through the plate's two M2 holes (x = 227.5 and 242.5 mm). The plug's grip reaches in
+ESP32's 5V pin, each board through its own diode (see "Back cover" above); CC1, CC2, D+ and
+D- stay unconnected.
+
+The plate and opening fit the "lonely binary" USB-C board (24.2 x 19.2 mm, socket on its
+edge, two mounting holes 16 mm apart, their centres 5.0 mm behind the socket's front). It lies
+flat on the back of the plate with its socket against the inside of the bottom wall, held by
+two M3 x 8 screws and nuts through the plate's two M3 holes (x = 167 and 183 mm). The face's
+opening expects 4.8 mm from the underside of the board to the top of the socket, as measured. The plug's grip reaches in
 through the 13 x 7 mm opening. Cover the board's always-on power LED with black tape (or
 remove the resistor next to it), so no light gets into the bay. The firmware caps the LEDs
 at 2.5 A. When you
@@ -147,8 +213,8 @@ winter time). Set it once from your phone on the clock's setup page, or let the 
 receiver correct it every night; WiFi is optional.
 
 DCF77 receiver (DCF-1060N-03A, CME6005 chip, 60 x 10 mm antenna rod, 25 x 11.5 mm board):
-it goes in the top margin on the back of the plate, between the two keyholes, as far as
-possible from the ESP32 and the USB-C board at the bottom. The plate has six zip-tie slots
+it goes in the top margin on the back of the plate, as far as possible from the ESP32 and
+the USB-C boards in the lower half. The plate has six zip-tie slots
 for it: two straps for the rod (x = 140 and 176 mm, on the bare ferrite at both ends, not
 over the copper coil) and one for the board (x = 205.5 mm); rod at x 128 to 188, board at
 x 193 to 218, both centred on y = 14 mm. The coil's wires are very thin: never pull on them.
