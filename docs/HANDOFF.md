@@ -132,7 +132,7 @@ The **LED type is still described as SK6812 RGBW** in the spec and README. That 
    - OTA updates
 
    DCF77 can't be received in the US. It can be tested with a DCF77 emulator (a second ESP32 driving a wire loop), or after arrival in Germany.
-8. **Closed back, two USB-C inputs and a table foot: built on 2026-12-12** (spec in `docs/superpowers/specs/2026-12-12-closed-back-and-stand-design.md`, plan in `docs/superpowers/plans/2026-12-12-closed-back-and-stand.md`). The work is on branch `closed-back-and-stand` and not yet committed. Still open: the perfboard's hole spacing, and packing for the flight (face-down in foam).
+8. **Closed back, two USB-C inputs and a table foot: built on 2026-12-12** (spec in `docs/superpowers/specs/2026-12-12-closed-back-and-stand-design.md`, plan in `docs/superpowers/plans/2026-12-12-closed-back-and-stand.md`). It is committed on master (de78ec8, 2026-12-14). Later changes in the same commit: separate printed spacers, power runner grooves, and the measured lonely binary USB-C board. Still open: the perfboard's hole spacing (needed for `cover.3mf`), and packing for the flight (face-down in foam).
 
 ## How the user works
 
