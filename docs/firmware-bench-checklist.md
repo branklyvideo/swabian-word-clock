@@ -86,3 +86,18 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
 - [ ] With no valid time (new DS3231 without a battery, or after its battery was out): only the four
       corner dots glow, dimly.
 - [ ] Hold the button 10 s: the corner dots blink when it's time to release.
+
+## 7. Test mode and calibration
+
+- [ ] "Words one by one" lights every word for 2 s, then the greeting; nothing glows in the hidden
+      letters or the fillers next to a lit word.
+- [ ] **Current test** (power from the USB-C supply, *not* a `--dev-cap` build): put a USB power meter or
+      a multimeter in the 5 V line and press "Current test". The first 10 LEDs go full red, green, blue,
+      then dark, 10 s each, repeating. Note the four readings in mA: R, G, B, D (dark).
+      Put them into `firmware/wordclock/src/core/tuning.h`:
+      `POWER = {(R-D)/10, (G-D)/10, (B-D)/10, D}`.
+- [ ] **Darkest default:** in a dark room, drag "Darkest" down until the words are only just easy to read
+      from sofa distance. Put that number into `darkestPct` in `firmware/wordclock/src/core/settings.h`.
+- [ ] **Colours:** with "Warmth" at warmer and cooler, judge the white; adjust `WARMEST` / `COOLEST` in
+      `tuning.h` if needed. Press "Greeting" and judge the rose; adjust `ROSE`.
+- [ ] Rebuild, run the PC tests (`.venv/Scripts/python -m pytest -q`), flash, commit.

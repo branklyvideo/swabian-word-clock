@@ -54,8 +54,15 @@ struct Content {
   words::KeySet keys;
   bool birthday;
   uint8_t level;
-  bool cap;  // apply the current cap (off only for the current test's 10 LEDs)
+  bool cap;               // apply the current cap (off only for the current test's 10 LEDs)
+  int8_t currentPhase;    // current test: 0 red, 1 green, 2 blue, 3 dark; -1 = normal
 };
+
+// test mode (from the page)
+enum class Test { None, Words, Greeting, Current, Dcf };
+Test test = Test::None;
+uint32_t testStartMs = 0;
+constexpr uint32_t TEST_MAX_MS = 5UL * 60UL * 1000UL;
 frame::Rgb lastOut[grid::LED_COUNT], fadeFrom[grid::LED_COUNT], target[grid::LED_COUNT], out[grid::LED_COUNT];
 words::KeySet curKeys;
 bool curBirthday = false, fading = false, firstFrame = true;
@@ -187,8 +194,15 @@ void dailyUpdate() {
   }
 }
 
+void stopTest(const char* why) {
+  if (test == Test::None) return;
+  logEvent("test %s %s", testMode.c_str(), why);
+  test = Test::None;
+  testMode = "";
+}
+
 Content content(uint32_t ms) {
-  Content c{words::KeySet(), false, frame::levelFor(50), true};
+  Content c{words::KeySet(), false, frame::levelFor(50), true, -1};
 #if defined(WORDCLOCK_SOAK)
   c.keys.add(static_cast<grid::Key>((ms / 2000) % grid::KEY_COUNT));
   c.level = frame::levelFor(30);
@@ -201,14 +215,35 @@ Content content(uint32_t ms) {
   }
   const bool previewing = static_cast<int32_t>(previewUntilMs - ms) > 0;
   c.level = frame::levelFor(previewing ? previewPct : brightnessPct);
-  if (!timeValid) {  // a quiet "needs setup" sign instead of a wrong time
+  if (timeValid) {
+    const germantime::Civil l = germantime::toLocal(nowUtc).civil;
+    c.keys = words::keysFor(l.hour, l.minute, cfg.style, cfg.sisch);
+    c.birthday = settings::isBirthday(cfg, l.year, l.month, l.day);
+  } else {  // a quiet "needs setup" sign instead of a wrong time
     for (int k = grid::D1; k <= grid::D4; ++k) c.keys.add(static_cast<grid::Key>(k));
     if (!previewing) c.level = frame::levelFor(cfg.darkestPct);
-    return c;
   }
-  const germantime::Civil l = germantime::toLocal(nowUtc).civil;
-  c.keys = words::keysFor(l.hour, l.minute, cfg.style, cfg.sisch);
-  c.birthday = settings::isBirthday(cfg, l.year, l.month, l.day);
+  if (test == Test::None || test == Test::Dcf) return c;
+  const uint32_t elapsed = ms - testStartMs;
+  if (elapsed > TEST_MAX_MS) {
+    stopTest("ended by itself after 5 minutes");
+  } else if (test == Test::Greeting) {
+    c.birthday = true;
+  } else if (test == Test::Current) {
+    c.currentPhase = static_cast<int8_t>((elapsed / 10000) % 4);
+    c.cap = false;
+  } else if (test == Test::Words) {
+    const uint32_t step = elapsed / 2000;
+    if (step < grid::KEY_COUNT) {
+      c.keys = words::KeySet();
+      c.keys.add(static_cast<grid::Key>(step));
+      c.birthday = false;
+    } else if (step < grid::KEY_COUNT + 3u) {
+      c.birthday = true;  // then the greeting for 6 s
+    } else {
+      stopTest("done");
+    }
+  }
   return c;
 }
 
@@ -229,6 +264,15 @@ void display(uint32_t ms) {
     fadeStartMs = ms;
     fading = !listening && !firstFrame;
     firstFrame = false;
+  }
+  if (c.currentPhase >= 0) {  // 10 LEDs at full red, green or blue, or all dark
+    static const frame::Rgb phase[4] = {{255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {0, 0, 0}};
+    memset(out, 0, sizeof(out));
+    for (int i = 0; i < 10 && i < grid::LED_COUNT; ++i) out[i] = phase[c.currentPhase];
+    leds::show(out);
+    memcpy(lastOut, out, sizeof(out));
+    fading = false;
+    return;
   }
   frame::render(c.keys, c.birthday, frame::warmWhite(cfg.warmth), c.level, target);
   if (fading) {
@@ -311,6 +355,29 @@ void applySettings(const settings::Settings& s) {
 void setTimeFromPhone(int64_t utc) { setTime(utc, store::Source::Phone); }
 
 String checkUpdateNow() { return runUpdateCheck(); }
+
+String startTest(const String& mode) {
+  Test next;
+  if (mode == "stop") {
+    stopTest("stopped");
+    return "stopped";
+  } else if (mode == "words") {
+    next = Test::Words;
+  } else if (mode == "greeting") {
+    next = Test::Greeting;
+  } else if (mode == "current") {
+    next = Test::Current;
+  } else {
+    return "";
+  }
+  stopTest("stopped");
+  test = next;
+  testMode = mode;
+  testStartMs = millis();
+  logEvent("test %s started", mode.c_str());
+  return mode == "current" ? "current test: red, green, blue, dark, 10 s each, repeating"
+                           : "test " + mode + " running";
+}
 
 void preview(float pct) {
   previewPct = constrain(pct, 0.0f, 100.0f);

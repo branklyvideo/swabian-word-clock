@@ -95,6 +95,11 @@ void begin() {
     app::preview(server.arg("pct").toFloat());
     sendText(200, "ok");
   });
+  server.on("/api/test", HTTP_POST, [] {
+    const String r = app::startTest(server.arg("mode"));
+    if (r.isEmpty()) sendText(400, "unknown test");
+    else sendText(200, r);
+  });
   server.on("/api/update/check", HTTP_POST, [] { sendText(200, app::checkUpdateNow()); });
   server.on(
       "/update", HTTP_POST,

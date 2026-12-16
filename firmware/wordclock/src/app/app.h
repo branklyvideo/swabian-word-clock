@@ -18,5 +18,6 @@ void setTimeFromPhone(int64_t utc);
 String logText();
 String checkUpdateNow();
 void preview(float pct);  // show this brightness for 10 s
+String startTest(const String& mode);  // words, greeting, current, dcf, stop; "" = unknown
 
 }  // namespace app
