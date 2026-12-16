@@ -6,14 +6,23 @@
 
 - **What:** a Swabian-dialect word clock, a gift for the user's mother in Germany.
 - **Deadline:** the handover in Germany, on a fixed date; the user sets it up there in person. The user builds it in the US.
-- **Next session's job: the firmware plan.** The firmware design is written and approved (2026-12-16): [`docs/superpowers/specs/2026-12-15-firmware-design.md`](superpowers/specs/2026-12-15-firmware-design.md). It supersedes the list under "Next: the firmware" below. The hardware is designed, committed and mostly printed; the user builds the perfboard first, then wires the LEDs.
+- **Next session's job: the bench.** The firmware is written (2026-12-16) on branch `firmware`, following [`docs/superpowers/plans/2026-12-16-firmware.md`](superpowers/plans/2026-12-16-firmware.md) (design: [`…/specs/2026-12-15-firmware-design.md`](superpowers/specs/2026-12-15-firmware-design.md)). Its logic is tested on the PC; everything that needs hardware is in [`docs/firmware-bench-checklist.md`](firmware-bench-checklist.md), which the user works through as the perfboard and LEDs get built. Help with that, apply the measured/tuned values (Task 16), then merge `firmware` into `main` and release v1.0.0 at the cut-off (about 5 days before the flight).
 - **Specs:**
   - [`docs/2026-12-07-swabian-word-clock-design.md`](2026-12-07-swabian-word-clock-design.md): the original spec, partly stale (see "Stale docs")
   - [`docs/superpowers/specs/2026-12-12-closed-back-and-stand-design.md`](superpowers/specs/2026-12-12-closed-back-and-stand-design.md): the closed back, the foot and two USB-C inputs. Its firmware requirements are in point 9.
   - [`docs/superpowers/specs/2026-12-15-firmware-design.md`](superpowers/specs/2026-12-15-firmware-design.md): **the firmware** (approved).
 - **Plans:** [`docs/superpowers/plans/2026-12-07-case-and-front.md`](superpowers/plans/2026-12-07-case-and-front.md) and [`…/2026-12-12-closed-back-and-stand.md`](superpowers/plans/2026-12-12-closed-back-and-stand.md). Both are done.
-- **Git:** everything is committed on `main`, which is pushed to the **public** repo https://github.com/Brankly-GH/swabian-word-clock (gh account Brankly-GH; commits use its no-reply address). The repo uses **SHA-256** object IDs, because the GitHub repo was created that way. The latest work is `83836a3` (closed back, foot, rails, power runners, USB-C board), followed by small handoff commits. Before the first push, the history was rewritten once to remove personal details and then converted from SHA-1 to SHA-256. The old `.git` is kept outside the repo, in `../word-clock-schwabisch-sha1-git-backup`. Never push it.
+- **Git:** `main` is pushed to the **public** repo https://github.com/Brankly-GH/swabian-word-clock (gh account Brankly-GH; commits use its no-reply address). The repo uses **SHA-256** object IDs, because the GitHub repo was created that way. The latest work is `83836a3` (closed back, foot, rails, power runners, USB-C board), followed by small handoff commits. Before the first push, the history was rewritten once to remove personal details and then converted from SHA-1 to SHA-256. The old `.git` is kept outside the repo, in `../word-clock-schwabisch-sha1-git-backup`. Never push it. **Branch `firmware`** holds the firmware and is not pushed yet: GitHub rejects pushes that add `.github/workflows/` until the user grants the scope once with `gh auth refresh -h github.com -s workflow`.
 - **Public repo:** keep personal details out of committed files: no home location, travel dates or private email addresses.
+
+## Firmware (written 2026-12-16)
+
+- **Build:** `.venv/Scripts/python firmware/tools/fw.py compile` (arduino-cli in `.tools/arduino-cli/`, core 3.3.8, Adafruit NeoPixel 1.15.5). The app is ~1.3 MB, which is why the flash layout is `min_spiffs` (two 1.9 MB slots, `firmware/wordclock/partitions.csv`).
+- **Tests:** `.venv/Scripts/python -m pytest -q` also compiles and runs the C++ tests of `firmware/wordclock/src/core/` with the `ziglang` pip package (the PC has no other C++ compiler).
+- **Layout:** `src/core/` pure logic (tested), `src/hw/` drivers and network, `src/app/app.cpp` wiring, `src/app/page_html.h` the setup page. Generated tables: `python -m clock firmware`.
+- **Placeholders to tune on the clock** (bench checklist section 7): `tuning::POWER`, `WARMEST`, `COOLEST`, `ROSE` in `src/core/tuning.h`; `darkestPct` in `src/core/settings.h`; `WIFI_TX_POWER` in `src/app/config.h` (starts at 8.5 dBm).
+- **LED library:** Adafruit NeoPixel until the soak test (checklist section 5) says otherwise; only `src/hw/leds.cpp` knows it.
+- **Decisions made while building** are in the plan's ledger (`.superpowers/sdd/2026-12-16-firmware/progress.md`, git-ignored) and summarised in the final message of that session.
 
 ## Pages (claude.ai artifacts, private to the user)
 
@@ -129,7 +138,7 @@ Python generator in `clock/`, venv in `.venv` (Windows, Python 3.12).
   - foam tape, hot glue
   - thin wire (≤ 0.9 mm outer diameter) for the taps and data
 
-## Next: the firmware
+## The firmware: original requirement list
 
 *Superseded by the firmware design (see the top); kept as the original requirement list.* It must cover:
 - **LEDs:**
@@ -166,7 +175,7 @@ Python generator in `clock/`, venv in `.venv` (Windows, Python 3.12).
 
 ## Stale docs
 
-- The original spec and the README still call the LED strip **SK6812 RGBW**, and the README's WLED section uses that type. It is **WS2812B RGB**; fix this when convenient. For WLED: type WS281x, GRB.
+- The original spec still calls the LED strip **SK6812 RGBW**. It is **WS2812B RGB** (the README is fixed). For WLED: type WS281x, GRB.
 - The original spec predates the closed back, the PETG change, the spacers and the runners. The 2026-12-12 spec and this file are current.
 
 ## How the user works

@@ -1,4 +1,24 @@
-# Swabian word clock: case, face and back plate generator
+# Swabian word clock
+
+A 35 x 35 cm word clock that tells the time in Swabian dialect: at 7:15 it reads ’S ISCH VIERDL
+ACHDE, at 7:45 DREI VIERDL ACHDE. Four corner dots add the minutes in between. Hidden among the filler
+letters is a greeting that glows, in rose, on one day of the year. The clock keeps time by itself:
+from the internet when it's on a home WiFi, from the DCF77 time signal otherwise, and from a
+battery-backed clock module in between; it switches between summer and winter time on its own. It
+dims with the room. Its own setup WiFi opens a small page for the settings, and it installs firmware
+updates from this repo's releases, going back to the previous version by itself if a new one fails.
+
+**Deutsch:** Eine Wortuhr (35 x 35 cm), die die Uhrzeit auf Schwäbisch anzeigt: Um 7:15 leuchtet
+’S ISCH VIERDL ACHDE, um 7:45 DREI VIERDL ACHDE. Vier Punkte in den Ecken zeigen die Minuten
+dazwischen. Zwischen den Füllbuchstaben steckt ein versteckter Gruß, der nur an einem Tag im Jahr
+leuchtet, in Rosa. Die Uhr stellt sich selbst: über das Internet, wenn sie im WLAN ist, sonst über
+das Zeitsignal DCF77, und dazwischen hält ein Uhrenmodul mit Batterie die Zeit. Sommer- und Winterzeit
+stellt sie selbst um, und ihre Helligkeit passt sie dem Raum an. Über ihr eigenes Einrichtungs-WLAN
+öffnet sich eine kleine Seite für die Einstellungen. Neue Firmware holt sie sich selbst aus den
+Releases dieses Repos; läuft eine neue Version nicht, kehrt sie von allein zur alten zurück.
+
+The repo has two parts: a Python generator for the case, face and back plate (sections 1 to 7), and
+the firmware (section 8).
 
 A Python generator for a 13 x 12 letter word clock. It writes the print files for the face
 (black and clear or white PETG, printed face-down), the laser file for the 3 mm plywood back plate,
@@ -8,7 +28,7 @@ Geometry: 350 x 350 mm face, 25 mm cell pitch, case depth 60.2 mm (2.2 face + 25
 3 LED plate + 30 electronics bay), closed by a 3 mm printed back cover: 63.2 mm in all. It
 hangs on a wall or stands on a table on a small screw-on foot. Behind the face, a 0.4 mm clear (or white) backing fills
 every letter cell, cut by the chamber walls. A thinner face let light through tiny gaps
-between the printed lines; 2.2 mm with the backing (test sample 9) closed them. LEDs: SK6812 RGBW, 60 LEDs/m. The clock has 234 LEDs
+between the printed lines; 2.2 mm with the backing (test sample 9) closed them. LEDs: WS2812B RGB, 60 LEDs/m, black PCB. The clock has 234 LEDs
 (230 in the rows + 4 corner dots); the test piece has 12.
 
 ## 1. Generate
@@ -229,7 +249,7 @@ Pack the case face-down in foam for the flight.
 No firmware work is needed for the test piece.
 
 1. Flash WLED from https://install.wled.me (Chrome or Edge).
-2. In LED preferences set the type to SK6812 RGBW and the LED count to `led_count` from
+2. In LED preferences set the type to WS281x, colour order GRB, and the LED count to `led_count` from
    `test_led_map.json` (12). Wire ESP32 GPIO, then a level shifter, to the strip's DIN at
    index 0, and 5 V and GND to the strip.
 3. Make segments from `test_led_map.json`, `keys`. A key's indices may not be one
@@ -264,3 +284,50 @@ Fillers next to lit words may get a little notch light; judge that on the test p
 Edit the token rows in `clock/layout.py`, run `pytest -q` (the row length, reading order and
 LED coverage tests catch breakage), then `python -m clock build`. Swapping letters is free;
 changing a word's length needs a grid rearrangement.
+
+## 8. Firmware
+
+`firmware/wordclock/` is an Arduino sketch for the ESP32-C3 SuperMini (Arduino ESP32 core 3.3.8),
+built with arduino-cli through `firmware/tools/fw.py`. All decisions (words, German time, DCF77
+decoding, brightness, the current cap, the schedules) live in `src/core/` without Arduino code, and
+`pytest` compiles and runs their C++ tests on the PC with the Zig compiler from `requirements.txt`.
+The word and LED tables in `src/core/generated/` come from `python -m clock firmware`; a test fails
+when they are stale. `src/hw/` drives the hardware and the network; `src/app/app.cpp` wires it up.
+
+Setup: `pip install -r requirements.txt` into `.venv`; put arduino-cli into `.tools/arduino-cli/`
+(the Windows zip from downloads.arduino.cc) or on the PATH; install the core `esp32:esp32@3.3.8` and
+the library `Adafruit NeoPixel` 1.15.5.
+
+```
+.venv/Scripts/python -m pytest -q                              # Python and firmware logic tests
+.venv/Scripts/python -m clock firmware                         # after changing the grid or phrases
+.venv/Scripts/python firmware/tools/fw.py compile              # out/fw/firmware.bin
+.venv/Scripts/python firmware/tools/fw.py upload --port COM5   # first flash, over USB
+.venv/Scripts/python firmware/tools/fw.py upload --ip 192.168.4.1   # later, over WiFi
+.venv/Scripts/python firmware/tools/fw.py monitor --port COM5
+```
+
+Build options: `--dev-cap` (LEDs capped at 0.4 A, for USB power from a PC), `--soak` (LED glitch test),
+`--crash-test` (rollback test), `--dcf-inject` (DCF77 test signal on IO4), `--test-piece` (the 12-LED
+test piece; local only, never released).
+
+What it does:
+- Shows the time like `clock/phrases.py`, traditional or mixed, with the corner dots; words fade over
+  about a second. On the birthday set on the page, the greeting glows rose all day.
+- Dims with the room between the "darkest" and "brightest" settings; never goes dark, never above 2.5 A.
+- Keeps time: internet time every 6 hours on a home WiFi; DCF77 (night window 02:00 to 04:00, day
+  retries at 11:00 and 16:00) only after 24 hours without any sync; the DS3231 (in UTC) in between.
+  With no valid time at all, only the four corner dots glow.
+- The setup WiFi `Wordclock` is always on, except while listening for DCF77 (and never while a phone is
+  connected). Its password is made up on the first start, printed on the serial monitor at every boot
+  and shown on the page: **put it on a label on the back cover**. Joining it opens the page; on the
+  home WiFi the page is at `http://wordclock.local`.
+- The setup button (cover off): hold 3 s to restart, 10 s for a factory reset (keeps the password).
+
+Releasing a fix: set the new version in `firmware/wordclock/src/app/version_info.h`, commit, then
+`fw.py release`. It tags `v<version>`; GitHub Actions tests, builds and publishes the release. The clock
+checks once a day (between 13:00 and 17:00) and installs it. A new version must run for 10 minutes;
+if it crashes or hangs before that, the clock goes back to the old one and never installs that
+version again. `fw.py release --local` publishes from the PC instead.
+
+Hardware checks for the bench and the handover: `docs/firmware-bench-checklist.md`.
