@@ -101,3 +101,14 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
 - [ ] **Colours:** with "Warmth" at warmer and cooler, judge the white; adjust `WARMEST` / `COOLEST` in
       `tuning.h` if needed. Press "Greeting" and judge the rose; adjust `ROSE`.
 - [ ] Rebuild, run the PC tests (`.venv/Scripts/python -m pytest -q`), flash, commit.
+
+## 8. Birthday
+
+- [ ] Set the birthday to today's date and Save: the greeting glows rose beside the time. Clear the day
+      and month (empty) and Save: it goes dark.
+- [ ] Midnight: set the birthday to tomorrow, then set the clock to 23:59:30 German time today, e.g. with
+      Python: `python -c "import datetime as d;print(int(d.datetime(2026,12,20,22,59,30,tzinfo=d.timezone.utc).timestamp()*1000))"`
+      (22:59:30 UTC = 23:59:30 CET; adjust the date) and
+      `curl -d "utc_ms=<number>" http://<clock-ip>/api/time`. At midnight the greeting appears. Set the
+      real time again with "Set time from this phone" afterwards.
+- [ ] At the handover, enter her real birthday on the page.
