@@ -8,6 +8,7 @@
 #include <sys/time.h>
 
 #include "../core/brightness.h"
+#include "../core/dcf77.h"
 #include "../core/eventlog.h"
 #include "../core/frame.h"
 #include "../core/germantime.h"
@@ -15,6 +16,7 @@
 #include "../core/schedule.h"
 #include "../core/tuning.h"
 #include "../hw/button.h"
+#include "../hw/dcf_pin.h"
 #include "../hw/leds.h"
 #include "../hw/light_bh1750.h"
 #include "../hw/net.h"
@@ -75,6 +77,17 @@ uint32_t previewUntilMs = 0, dotFlashUntilMs = 0;
 constexpr float CAP_MA = 400;
 #else
 constexpr float CAP_MA = 2500;
+#endif
+
+// DCF77
+dcf77::Decoder decoder;
+schedule::DcfPlanner planner;
+constexpr uint32_t DCF_TEST_MS = 10UL * 60UL * 1000UL;
+#if defined(WORDCLOCK_DCF_INJECT)
+constexpr bool INJECT_ACTIVE_HIGH = true;  // flip to test the inverted signal
+int64_t injectBaseUtc = 0;
+uint32_t injectStartMs = 0, injectMinute = UINT32_MAX;
+uint8_t injectBits[60];
 #endif
 
 // daily update check
@@ -287,6 +300,64 @@ void display(uint32_t ms) {
   memcpy(lastOut, out, sizeof(out));
 }
 
+void dcfSchedule(uint32_t ms) {
+  bool want;
+#if defined(WORDCLOCK_DCF_INJECT)
+  want = true;
+#else
+  if (test == Test::Dcf) {
+    want = ms - testStartMs < DCF_TEST_MS;
+    if (!want) stopTest("ended after 10 minutes");
+  } else {
+    want = planner.listen(schedule::DcfInputs{timeValid, nowUtc, store::lastSyncUtc(), ms / 1000, net::phoneOnAp()});
+  }
+#endif
+  if (want == listening) return;
+  listening = want;
+  if (want) {
+    net::radioOff();
+    decoder.reset();
+    uint32_t t;
+    bool l;
+    while (dcfpin::pop(t, l)) {
+    }
+    logEvent("DCF77: listening, WiFi off");
+  } else {
+    net::radioOn();
+    web::restart();
+    logEvent("DCF77: stopped listening, WiFi on");
+  }
+}
+
+void dcfListen() {
+  uint32_t t;
+  bool level;
+  while (dcfpin::pop(t, level)) {
+    if (!listening || !decoder.onEdge(t, level)) continue;
+    const int64_t utc = decoder.utc() + static_cast<int64_t>((millis() - decoder.markerMs()) / 1000);
+    setTime(utc, store::Source::Dcf77);
+    if (test == Test::Dcf) stopTest("time set");
+  }
+}
+
+#if defined(WORDCLOCK_DCF_INJECT)
+// Test build: a synthetic DCF77 signal on IO4 (jumper it to IO3) for German time now + 3 h 20 min.
+void injectDcf(uint32_t ms) {
+  const uint32_t elapsed = ms - injectStartMs;
+  const uint32_t minute = elapsed / 60000, s = (elapsed / 1000) % 60, within = elapsed % 1000;
+  if (minute != injectMinute) {
+    injectMinute = minute;
+    const int64_t next = injectBaseUtc + (static_cast<int64_t>(minute) + 1) * 60;  // the frame names the next minute
+    const germantime::Local l = germantime::toLocal(next);
+    const dcf77::Frame f{l.civil.year, l.civil.month, l.civil.day, l.civil.weekday, l.civil.hour, l.civil.minute,
+                         l.cest, false};
+    dcf77::encode(f, injectBits);
+  }
+  const bool pulse = s < 59 && within < (injectBits[s] ? 200u : 100u);
+  digitalWrite(PIN_DCF_INJECT, pulse == INJECT_ACTIVE_HIGH ? HIGH : LOW);
+}
+#endif
+
 void handleButton(uint32_t ms) {
   switch (button::poll(ms)) {
     case button::Action::Restart:
@@ -367,6 +438,8 @@ String startTest(const String& mode) {
     next = Test::Greeting;
   } else if (mode == "current") {
     next = Test::Current;
+  } else if (mode == "dcf") {
+    next = Test::Dcf;
   } else {
     return "";
   }
@@ -375,6 +448,7 @@ String startTest(const String& mode) {
   testMode = mode;
   testStartMs = millis();
   logEvent("test %s started", mode.c_str());
+  if (mode == "dcf") return "listening for DCF77; the WiFi is off for up to 10 minutes";
   return mode == "current" ? "current test: red, green, blue, dark, 10 s each, repeating"
                            : "test " + mode + " running";
 }
@@ -450,6 +524,13 @@ void begin() {
 #if defined(WORDCLOCK_DEV_CAP)
   logEvent("development build: LEDs capped at 0.4 A");
 #endif
+  dcfpin::begin();
+#if defined(WORDCLOCK_DCF_INJECT)
+  pinMode(PIN_DCF_INJECT, OUTPUT);
+  injectStartMs = millis();
+  injectBaseUtc = ((timeValid ? nowUtc : 1814443200LL) + 3 * 3600 + 20 * 60) / 60 * 60;
+  logEvent("DCF77 INJECTION BUILD: jumper IO4 to IO3");
+#endif
 }
 
 void loop() {
@@ -470,9 +551,14 @@ void loop() {
     lightOk = ok;
     updateBrightness(1.0f);
     internetTime();
+    dcfSchedule(ms);
     dailyUpdate();
     updater::loop(ms / 1000);
   }
+  dcfListen();
+#if defined(WORDCLOCK_DCF_INJECT)
+  injectDcf(ms);
+#endif
   display(ms);
 #if defined(WORDCLOCK_CRASH_TEST)
   if (ms > 30000) abort();

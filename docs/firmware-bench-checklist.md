@@ -112,3 +112,20 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
       `curl -d "utc_ms=<number>" http://<clock-ip>/api/time`. At midnight the greeting appears. Set the
       real time again with "Set time from this phone" afterwards.
 - [ ] At the handover, enter her real birthday on the page.
+
+## 9. DCF77 without a radio signal (in the US)
+
+- [ ] Unplug the T wire of the DCF77 receiver at J4. Put a jumper wire from IO4 to IO3.
+- [ ] Build `fw.py compile --dcf-inject`, flash it, open the monitor. The log says
+      `DCF77 INJECTION BUILD` and `DCF77: listening, WiFi off`. Within about 3 minutes it says
+      `time set by dcf77` and the clock jumps 3 h 20 min ahead.
+- [ ] Set `INJECT_ACTIVE_HIGH` in `firmware/wordclock/src/app/app.cpp` to `false`, rebuild, flash: same
+      result (the decoder detects the inverted signal by itself).
+- [ ] Flash the normal build, remove the jumper, reconnect J4, and set the real time from your phone.
+
+## 10. In Germany
+
+- [ ] Join her WiFi on the page; enter her birthday; check `http://wordclock.local` (or the IP).
+- [ ] "Listen for DCF77 now": within 10 minutes the log should say `time set by dcf77`. If it never
+      does, the clock still keeps time from the internet and the DS3231.
+- [ ] Stick the label with the setup WiFi password on the back cover.
