@@ -25,3 +25,15 @@ supply; if only the PC's USB powers it, build with `--dev-cap` (LEDs capped at 0
 - [ ] Lux changes when you cover the sensor hole; unplug the BH1750: `BH1750 not answering`; plug it back: `answering`.
 - [ ] Hold the button 3 s and release: `button: restart`, the board restarts.
 - [ ] Hold it 10 s: `button: release now for a factory reset`; release: it restarts, the password is unchanged.
+
+## 2. Setup WiFi and page
+
+- [ ] On a phone, join the WiFi `Wordclock` with the password from section 1. The page should open by
+      itself (or open `http://192.168.4.1`).
+- [ ] **Set the time while the phone is on US time:** tap "Set time from this phone". The page and the
+      serial log must show the correct **German** time (CET in winter), and "set by a phone".
+- [ ] Change every display setting, Save, restart the clock (button 3 s): the settings stuck.
+- [ ] Open "Log": the boot and settings events are listed.
+- [ ] **Range test:** walk away with the phone and note where the page stops loading. The firmware
+      starts at 8.5 dBm (`WIFI_TX_POWER` in `firmware/wordclock/src/app/config.h`); if the range is too
+      short, try `WIFI_POWER_11dBm` or higher, rebuild, repeat, and keep the best working value.

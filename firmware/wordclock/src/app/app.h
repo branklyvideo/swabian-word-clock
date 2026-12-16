@@ -10,4 +10,11 @@ void begin();
 void loop();
 void logEvent(const char* fmt, ...);
 
+// for the setup page
+String statusJson();
+settings::Settings currentSettings();
+void applySettings(const settings::Settings& s);
+void setTimeFromPhone(int64_t utc);
+String logText();
+
 }  // namespace app

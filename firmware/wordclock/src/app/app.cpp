@@ -7,10 +7,13 @@
 
 #include "../core/eventlog.h"
 #include "../core/germantime.h"
+#include "../core/jsonesc.h"
 #include "../hw/button.h"
 #include "../hw/light_bh1750.h"
+#include "../hw/net.h"
 #include "../hw/rtc_ds3231.h"
 #include "../hw/store.h"
+#include "../hw/web.h"
 #include "config.h"
 #include "version_info.h"
 
@@ -26,6 +29,13 @@ bool timeValid = false;
 bool systemTimeSet = false;  // set by a sync, used when the DS3231 doesn't answer
 int64_t nowUtc = 0;
 uint32_t lastTimeReadMs = 0;
+
+// shown on the page; filled in by the display, updater, DCF77 and test parts
+float brightnessPct = 0;
+String lastCheck, lastCheckResult;
+bool listening = false;
+String testMode;
+const char* resetText = "";
 
 // light
 bool lightOk = false;
@@ -45,6 +55,11 @@ const char* resetReason() {
     case ESP_RST_DEEPSLEEP: return "deep sleep";
     default: return "other";
   }
+}
+
+const char* sourceName(store::Source s) {
+  static const char* names[] = {"none", "rtc", "internet", "dcf77", "phone"};
+  return names[static_cast<int>(s)];
 }
 
 void readTime() {
@@ -69,9 +84,14 @@ void setTime(int64_t utc, store::Source source) {
   systemTimeSet = true;
   const bool written = rtc::write(utc);
   store::setLastSync(utc, source);
-  static const char* names[] = {"none", "rtc", "internet", "dcf77", "phone"};
-  logEvent("time set by %s%s", names[static_cast<int>(source)], written ? "" : " (DS3231 write failed)");
+  logEvent("time set by %s%s", sourceName(source), written ? "" : " (DS3231 write failed)");
   readTime();
+}
+
+String esc(const String& s) {
+  char out[200];
+  jsonesc::escape(s.c_str(), out, sizeof(out));
+  return String(out);
 }
 
 void report() {
@@ -108,6 +128,66 @@ void handleButton(uint32_t ms) {
 
 }  // namespace
 
+String statusJson() {
+  char buf[160];
+  String j = "{";
+  j += "\"version\":\"" WORDCLOCK_VERSION "\"";
+  const germantime::Local l = germantime::toLocal(nowUtc);
+  snprintf(buf, sizeof(buf), ",\"time\":\"%02d:%02d\",\"zone\":\"%s\",\"valid\":%s", l.civil.hour, l.civil.minute,
+           l.cest ? "CEST" : "CET", timeValid ? "true" : "false");
+  j += buf;
+  const int64_t last = store::lastSyncUtc();
+  snprintf(buf, sizeof(buf), ",\"source\":\"%s\",\"synced_ago_s\":%lld", sourceName(store::lastSyncSource()),
+           last && timeValid ? static_cast<long long>(nowUtc - last) : -1LL);
+  j += buf;
+  j += ",\"home_ssid\":\"" + esc(net::homeSsid()) + "\",\"home_up\":" + (net::homeUp() ? "true" : "false") +
+       ",\"home_ip\":\"" + net::homeIp() + "\"";
+  snprintf(buf, sizeof(buf), ",\"lux\":%.0f,\"light_ok\":%s,\"brightness_pct\":%.0f", lux, lightOk ? "true" : "false",
+           brightnessPct);
+  j += buf;
+  j += String(",\"auto_update\":") + (cfg.autoUpdate ? "true" : "false") + ",\"last_check\":\"" + esc(lastCheck) +
+       "\",\"last_check_result\":\"" + esc(lastCheckResult) + "\"";
+  snprintf(buf, sizeof(buf), ",\"boots\":%lu,\"reset_reason\":\"%s\"", static_cast<unsigned long>(store::bootCount()),
+           resetText);
+  j += buf;
+  j += ",\"ap_password\":\"" + esc(store::apPassword()) + "\"";
+  snprintf(buf, sizeof(buf),
+           ",\"style\":\"%s\",\"sisch\":%s,\"warmth\":%d,\"brightest\":%d,\"darkest\":%d,\"bday_day\":%d,"
+           "\"bday_month\":%d",
+           cfg.style == words::Style::Mixed ? "mixed" : "traditional", cfg.sisch ? "true" : "false", cfg.warmth,
+           cfg.brightestPct, cfg.darkestPct, cfg.birthdayDay, cfg.birthdayMonth);
+  j += buf;
+  j += String(",\"listening\":") + (listening ? "true" : "false") + ",\"test\":\"" + esc(testMode) + "\"}";
+  return j;
+}
+
+settings::Settings currentSettings() { return cfg; }
+
+void applySettings(const settings::Settings& s) {
+  cfg = settings::sanitize(s);
+  store::save(cfg);
+  logEvent("settings saved");
+}
+
+void setTimeFromPhone(int64_t utc) { setTime(utc, store::Source::Phone); }
+
+String logText() {
+  String out;
+  for (int i = 0; i < events.size(); ++i) {
+    const eventlog::Entry& e = events.at(i);
+    char line[120];
+    if (e.utc) {
+      const germantime::Local l = germantime::toLocal(e.utc);
+      snprintf(line, sizeof(line), "%02d.%02d. %02d:%02d:%02d  %s\n", l.civil.day, l.civil.month, l.civil.hour,
+               l.civil.minute, l.civil.second, e.text);
+    } else {
+      snprintf(line, sizeof(line), "[%lu s]  %s\n", static_cast<unsigned long>(e.uptimeS), e.text);
+    }
+    out += line;
+  }
+  return out;
+}
+
 void logEvent(const char* fmt, ...) {
   char text[96];
   va_list ap;
@@ -126,7 +206,8 @@ void begin() {
   store::begin();
   cfg = store::load();
   const uint32_t boots = store::bumpBootCount();
-  logEvent("wordclock %s, boot %lu, reset: %s", WORDCLOCK_VERSION, static_cast<unsigned long>(boots), resetReason());
+  resetText = resetReason();
+  logEvent("wordclock %s, boot %lu, reset: %s", WORDCLOCK_VERSION, static_cast<unsigned long>(boots), resetText);
   logEvent("setup WiFi \"%s\", password %s", AP_SSID, store::apPassword().c_str());
   rtcOk = rtc::begin();
   if (!rtcOk) logEvent("DS3231 not found");
@@ -135,11 +216,15 @@ void begin() {
   button::begin();
   readTime();
   logEvent(timeValid ? "time valid from DS3231" : "time not valid");
+  net::begin(store::apPassword());
+  web::begin();
 }
 
 void loop() {
   const uint32_t ms = millis();
   handleButton(ms);
+  net::loop(ms);
+  web::loop();
   if (ms - lastTimeReadMs >= 250) {
     lastTimeReadMs = ms;
     readTime();
