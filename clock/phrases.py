@@ -16,6 +16,11 @@ _MIXED = {
 _STYLES = {"schwaebisch": _SCHWAEBISCH, "mixed": _MIXED}
 
 
+def step_table(style: str) -> dict[int, tuple[list[str], int]]:
+    """The 5-minute steps of one style: minute -> (words before the hour, 0 = H or 1 = H+1)."""
+    return {m: (list(w), plus) for m, (w, plus) in _STYLES[style].items()}
+
+
 def words_for(hour: int, minute: int, style: str = "schwaebisch") -> list[str]:
     words, plus = _STYLES[style][minute - minute % 5]
     return (["SISCH"] + words + [f"H{(hour + plus) % 12}"]

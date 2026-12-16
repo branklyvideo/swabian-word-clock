@@ -11,6 +11,7 @@ from .cover3d import cover_body, spacers_body
 from .foot3d import foot_body
 from .dims import DEFAULT
 from .export3mf import write_3mf
+from .firmware import write_files
 from .leds import TEST_REGION, build_leds, led_map
 from .phrases import words_for
 from .preview import render_front, render_internals
@@ -70,6 +71,9 @@ def main(argv=None) -> None:
     b.add_argument("--black-tool", type=int, default=2, help="toolhead/extruder number for the black face in the 3MF")
     b.add_argument("--white-tool", type=int, default=1, help="toolhead/extruder number for the letters (clear or white) in the 3MF")
     b.set_defaults(func=build)
+    f = sub.add_parser("firmware", help="write the firmware's generated tables and golden word file")
+    f.add_argument("--root", default=".")
+    f.set_defaults(func=lambda a: write_files(Path(a.root)))
     a = p.parse_args(argv)
     a.func(a)
 
