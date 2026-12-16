@@ -28,7 +28,7 @@ LEDGE_HOLES_X = (167.0, 183.0)     # the board's holes: 16 mm apart, 5.0 mm behi
 LEDGE_HOLE_D, LEDGE_HOLE_IN = 3.4, 5.0                     # M3 x 8 + nut
 FOOT_INSERTS = [(163.0, 330.0), (187.0, 330.0)]           # foot screws: 20 mm above the bottom edge
 BOSS_D, BOSS_H, BOSS_PILOT_DEPTH = 9.0, 6.0, 8.0
-PERF_HOLES = [(202.5, 242.5), (267.5, 242.5), (202.5, 287.5), (267.5, 287.5)]  # 70 x 50 board
+PERF_HOLES = [(202.0, 243.0), (268.0, 243.0), (202.0, 287.0), (268.0, 287.0)]  # 70 x 50 board, holes 66 x 44 apart (measured)
 PERF_POST_D, PERF_POST_H, PERF_HOLE_D = 6.0, 6.0, 1.8      # M2 self-tapping
 
 

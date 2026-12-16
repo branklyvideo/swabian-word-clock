@@ -81,6 +81,14 @@ def test_foot_bosses():
         assert not _empty(b, x + 2.5, y, 5.0), (x, y)                  # boss wall
 
 
+def test_perfboard_holes_match_measured_board():
+    xs = sorted({x for x, _ in PERF_HOLES})
+    ys = sorted({y for _, y in PERF_HOLES})
+    assert len(PERF_HOLES) == 4 and len(xs) == 2 and len(ys) == 2
+    assert xs[1] - xs[0] == 66.0 and ys[1] - ys[0] == 44.0          # measured 2026-12-16
+    assert (xs[0] + xs[1]) / 2 == 235.0 and (ys[0] + ys[1]) / 2 == 265.0   # board stays centred
+
+
 def test_perfboard_posts():
     b = cover_body()
     for x, y in PERF_HOLES:

@@ -176,9 +176,8 @@ word may glow.
   by 2 x M3 x 8 screws and nuts.
 - **Diodes.** Solder a 1N5822 diode inline at each USB-C board: VBUS to the anode, cathode
   to the 5 V bus, in heat-shrink. Then both sockets can be plugged in at once safely.
-- **Perfboard** on the cover's four posts, with M2 self-tapping screws. The posts assume a
-  70 x 50 mm board with its holes 2.5 mm in from the edges: measure yours before printing
-  the cover.
+- **Perfboard** on the cover's four posts, with M2 self-tapping screws. The posts fit a
+  70 x 50 mm board with its holes 66 x 44 mm apart (measured).
 - **DS3231** on foam tape beside the perfboard.
 - **BH1750** glued behind the top-wall hole, with its chip over the hole.
 - **Cables** from the cover to the LED plate with plugs and about 20 cm of slack, so the

@@ -31,7 +31,7 @@
 | `face.3mf` | Print started 2026-12-14 (2 days) |
 | `backplate.3mf` | **Printing** since 2026-12-15 (14 h) |
 | `spacers.3mf`, `foot.3mf` | Ready to print |
-| `cover.3mf` | **Waits for one measurement:** the perfboard's mounting holes. The posts assume a 70 × 50 mm board with holes 2.5 mm in from the edges (`cover3d.PERF_HOLES`). |
+| `cover.3mf` | **Ready to print** (2026-12-16): the perfboard posts now match the measured board, 70 × 50 mm with holes 66 × 44 mm apart (`cover3d.PERF_HOLES`). |
 
 Checks suggested for the back plate:
 - the strip drops in between the rails without force
@@ -156,7 +156,6 @@ Python generator in `clock/`, venv in `.venv` (Windows, Python 3.12).
 
 ## Other open items
 
-- **Perfboard mounting holes:** measure them, then print `cover.3mf`.
 - **Packing for the flight:** face-down in foam.
 
 **Deferred minors from the 2026-12-12 review**, none affecting the prints:
