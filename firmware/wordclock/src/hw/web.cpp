@@ -6,6 +6,7 @@
 #include "../app/app.h"
 #include "../app/page_html.h"
 #include "net.h"
+#include "updater.h"
 
 namespace web {
 namespace {
@@ -90,6 +91,25 @@ void begin() {
     net::forgetHome();
     sendText(200, "forgotten");
   });
+  server.on("/api/update/check", HTTP_POST, [] { sendText(200, app::checkUpdateNow()); });
+  server.on(
+      "/update", HTTP_POST,
+      [] {
+        String message;
+        const bool ok = updater::uploadFinish(message);
+        sendText(ok ? 200 : 500, message);
+        if (ok) {
+          delay(500);
+          ESP.restart();
+        }
+      },
+      [] {
+        HTTPUpload& up = server.upload();
+        if (up.status == UPLOAD_FILE_START) updater::uploadStart();
+        else if (up.status == UPLOAD_FILE_WRITE) updater::uploadWrite(up.buf, up.currentSize);
+        else if (up.status == UPLOAD_FILE_END) updater::uploadEnd();
+        else if (up.status == UPLOAD_FILE_ABORTED) updater::uploadAbort();
+      });
   server.onNotFound(handleNotFound);
   server.begin();
 }

@@ -16,5 +16,6 @@ settings::Settings currentSettings();
 void applySettings(const settings::Settings& s);
 void setTimeFromPhone(int64_t utc);
 String logText();
+String checkUpdateNow();
 
 }  // namespace app

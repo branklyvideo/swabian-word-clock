@@ -1,7 +1,9 @@
 #include "app.h"
 
 #include <Wire.h>
+#include <esp_random.h>
 #include <esp_system.h>
+#include <esp_task_wdt.h>
 #include <stdarg.h>
 #include <sys/time.h>
 
@@ -14,6 +16,7 @@
 #include "../hw/net.h"
 #include "../hw/rtc_ds3231.h"
 #include "../hw/store.h"
+#include "../hw/updater.h"
 #include "../hw/web.h"
 #include "config.h"
 #include "version_info.h"
@@ -41,6 +44,10 @@ const char* resetText = "";
 // internet time
 bool ntpEverTried = false, ntpLastOk = false;
 uint32_t ntpLastTryS = 0;
+
+// daily update check
+uint32_t updateDayYmd = 0;
+int updateMinute = 0;
 
 // light
 bool lightOk = false;
@@ -125,6 +132,36 @@ void internetTime() {
   }
 }
 
+String runUpdateCheck() {
+  String message;
+  const updater::Result r = updater::check(message);
+  const germantime::Local l = germantime::toLocal(nowUtc);
+  char when[16];
+  snprintf(when, sizeof(when), "%02d.%02d. %02d:%02d", l.civil.day, l.civil.month, l.civil.hour, l.civil.minute);
+  lastCheck = timeValid ? when : "";
+  lastCheckResult = message;
+  logEvent("update check: %s", message.c_str());
+  if (r == updater::Result::Installed) {
+    delay(500);
+    ESP.restart();
+  }
+  return message;
+}
+
+void dailyUpdate() {
+  if (!timeValid || !net::homeUp() || !cfg.autoUpdate || listening) return;
+  const germantime::Civil c = germantime::toLocal(nowUtc).civil;
+  const uint32_t ymd = static_cast<uint32_t>(c.year * 10000 + c.month * 100 + c.day);
+  if (ymd != updateDayYmd) {
+    updateDayYmd = ymd;
+    updateMinute = schedule::updateMinute(esp_random());
+  }
+  if (schedule::updateDue(ymd, c.hour * 60 + c.minute, store::lastUpdateCheckYmd(), updateMinute)) {
+    store::setLastUpdateCheckYmd(ymd);
+    runUpdateCheck();
+  }
+}
+
 void handleButton(uint32_t ms) {
   switch (button::poll(ms)) {
     case button::Action::Restart:
@@ -191,6 +228,8 @@ void applySettings(const settings::Settings& s) {
 
 void setTimeFromPhone(int64_t utc) { setTime(utc, store::Source::Phone); }
 
+String checkUpdateNow() { return runUpdateCheck(); }
+
 String logText() {
   String out;
   for (int i = 0; i < events.size(); ++i) {
@@ -236,8 +275,16 @@ void begin() {
   button::begin();
   readTime();
   logEvent(timeValid ? "time valid from DS3231" : "time not valid");
+  updater::bootCheck();
   net::begin(store::apPassword());
   web::begin();
+  // a hung loop restarts the clock (and rolls back a new version on trial); 60 s covers a download
+  esp_task_wdt_config_t wdt = {60000, 0, true};
+  esp_task_wdt_reconfigure(&wdt);
+  enableLoopWDT();
+#if defined(WORDCLOCK_CRASH_TEST)
+  logEvent("CRASH TEST BUILD: crashes 30 s after start");
+#endif
 }
 
 void loop() {
@@ -257,7 +304,12 @@ void loop() {
     if (ok != lightOk) logEvent(ok ? "BH1750 answering" : "BH1750 not answering");
     lightOk = ok;
     internetTime();
+    dailyUpdate();
+    updater::loop(ms / 1000);
   }
+#if defined(WORDCLOCK_CRASH_TEST)
+  if (ms > 30000) abort();
+#endif
   if (ms - lastReportMs >= 10000) {
     lastReportMs = ms;
     report();

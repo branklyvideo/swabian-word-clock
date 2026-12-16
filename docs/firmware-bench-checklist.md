@@ -47,3 +47,21 @@ supply; if only the PC's USB powers it, build with `--dev-cap` (LEDs capped at 0
       use the page smoothly (the clock retries the home WiFi only every 5 minutes after the first tries).
 - [ ] Join your real WiFi. `http://wordclock.local` opens the page from a laptop on the same network
       (Android phones may need the IP shown on the page instead).
+
+## 4. Updates and rollback (needs the home WiFi from section 3)
+
+Releases are public on GitHub. Before the first one, give `gh` permission to push the build workflow
+(once): `gh auth refresh -h github.com -s workflow`.
+
+- [ ] With no release published yet, "Check now" on the page says `check failed (HTTP 404)` and nothing
+      installs.
+- [ ] Set `WORDCLOCK_VERSION` in `firmware/wordclock/src/app/version_info.h` to `0.1.1`, commit, and run
+      `fw.py release` (GitHub builds and publishes it; use `fw.py release --local` if the GitHub build
+      fails). The clock, still on 0.1.0, installs it on "Check now", restarts, shows v0.1.1, and the log
+      says `new firmware 0.1.1 on trial`, then after 10 minutes `marked valid`.
+- [ ] Set the version to `0.1.2`, build `fw.py compile --crash-test`, and upload `out/fw/firmware.bin`
+      with the page's "Upload firmware file". It restarts, crashes after 30 s, and comes back on **0.1.1**
+      by itself; the log says `rolled back from upload`. Set the version back and rebuild normally.
+- [ ] Start an upload and pull the USB-C power halfway: the clock boots the old version.
+- [ ] Note: restarting the clock (button or power) during the 10-minute trial also returns to the old
+      version. That's the safe direction; the next daily check installs the new one again.
