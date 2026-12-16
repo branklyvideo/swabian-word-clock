@@ -14,6 +14,8 @@
 #include "../core/germantime.h"
 #include "../core/jsonesc.h"
 #include "../core/schedule.h"
+#include "../core/timekeeper.h"
+#include "../core/timer.h"
 #include "../core/tuning.h"
 #include "../hw/button.h"
 #include "../hw/dcf_pin.h"
@@ -34,9 +36,8 @@ eventlog::Log events;
 settings::Settings cfg;
 
 // time
-bool rtcOk = false;
+timekeeper::Keeper keeper;
 bool timeValid = false;
-bool systemTimeSet = false;  // set by a sync, used when the DS3231 doesn't answer
 int64_t nowUtc = 0;
 uint32_t lastTimeReadMs = 0;
 
@@ -72,11 +73,11 @@ uint32_t fadeStartMs = 0, lastFrameMs = 0;
 constexpr uint32_t FADE_MS = 1000;
 brightness::Easer easer;
 float previewPct = 0;
-uint32_t previewUntilMs = 0, dotFlashUntilMs = 0;
+timer::Window previewWindow, dotFlashWindow;
 #if defined(WORDCLOCK_DEV_CAP)
-constexpr float CAP_MA = 400;
+constexpr float CAP_MA = tuning::DEV_CAP_MA;
 #else
-constexpr float CAP_MA = 2500;
+constexpr float CAP_MA = tuning::CAP_MA;
 #endif
 
 // DCF77
@@ -122,23 +123,24 @@ const char* sourceName(store::Source s) {
 void readTime() {
   int64_t utc = 0;
   bool stopped = false;
-  if (rtc::read(utc, stopped)) {
-    if (!rtcOk) logEvent("DS3231 found");
-    rtcOk = true;
-    nowUtc = utc;
-    timeValid = !stopped && germantime::civilFromUnix(utc).year >= 2026;
-    return;
+  const bool ok = rtc::read(utc, stopped);
+  const bool wasAnswering = keeper.rtcAnswering();
+  keeper.onRtcRead(ok, utc, stopped, time(nullptr));
+  int64_t sys;
+  if (keeper.systemNeedsSet(sys)) {
+    timeval tv{static_cast<time_t>(sys), 0};
+    settimeofday(&tv, nullptr);
   }
-  if (rtcOk) logEvent("DS3231 not answering: using the system clock");
-  rtcOk = false;
-  nowUtc = time(nullptr);
-  timeValid = systemTimeSet;
+  if (wasAnswering != keeper.rtcAnswering())
+    logEvent(keeper.rtcAnswering() ? "DS3231 answering" : "DS3231 not answering: using the system clock");
+  timeValid = keeper.valid();
+  nowUtc = keeper.now();
 }
 
 void setTime(int64_t utc, store::Source source) {
   timeval tv{static_cast<time_t>(utc), 0};
   settimeofday(&tv, nullptr);
-  systemTimeSet = true;
+  keeper.onSync(utc);
   const bool written = rtc::write(utc);
   store::setLastSync(utc, source);
   logEvent("time set by %s%s", sourceName(source), written ? "" : " (DS3231 write failed)");
@@ -221,12 +223,12 @@ Content content(uint32_t ms) {
   c.level = frame::levelFor(30);
   return c;
 #endif
-  if (static_cast<int32_t>(dotFlashUntilMs - ms) > 0) {  // factory reset armed: blink the corner dots
+  if (dotFlashWindow.on(ms)) {  // factory reset armed: blink the corner dots
     if ((ms / 250) % 2 == 0)
       for (int k = grid::D1; k <= grid::D4; ++k) c.keys.add(static_cast<grid::Key>(k));
     return c;
   }
-  const bool previewing = static_cast<int32_t>(previewUntilMs - ms) > 0;
+  const bool previewing = previewWindow.on(ms);
   c.level = frame::levelFor(previewing ? previewPct : brightnessPct);
   if (timeValid) {
     const germantime::Civil l = germantime::toLocal(nowUtc).civil;
@@ -309,7 +311,8 @@ void dcfSchedule(uint32_t ms) {
     want = ms - testStartMs < DCF_TEST_MS;
     if (!want) stopTest("ended after 10 minutes");
   } else {
-    want = planner.listen(schedule::DcfInputs{timeValid, nowUtc, store::lastSyncUtc(), ms / 1000, net::phoneOnAp()});
+    want = planner.listen(
+        schedule::DcfInputs{timeValid, nowUtc, store::lastSyncUtc(), ms / 1000, net::phoneOnAp(), net::homeUp()});
   }
 #endif
   if (want == listening) return;
@@ -372,7 +375,7 @@ void handleButton(uint32_t ms) {
       ESP.restart();
       break;
     case button::Action::FactoryResetArmed:
-      dotFlashUntilMs = ms + 2000;
+      dotFlashWindow.start(ms, 2000);
       logEvent("button: release now for a factory reset");
       break;
     case button::Action::None:
@@ -455,7 +458,7 @@ String startTest(const String& mode) {
 
 void preview(float pct) {
   previewPct = constrain(pct, 0.0f, 100.0f);
-  previewUntilMs = millis() + 10000;
+  previewWindow.start(millis(), 10000);
 }
 
 String logText() {
@@ -497,8 +500,7 @@ void begin() {
   resetText = resetReason();
   logEvent("wordclock %s, boot %lu, reset: %s", WORDCLOCK_VERSION, static_cast<unsigned long>(boots), resetText);
   logEvent("setup WiFi \"%s\", password %s", AP_SSID, store::apPassword().c_str());
-  rtcOk = rtc::begin();
-  if (!rtcOk) logEvent("DS3231 not found");
+  if (!rtc::begin()) logEvent("DS3231 not found");
   lightOk = light::begin();
   if (!lightOk) logEvent("BH1750 not found");
   delay(200);  // the first measurement takes up to 180 ms

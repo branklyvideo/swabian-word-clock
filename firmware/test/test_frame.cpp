@@ -96,3 +96,15 @@ TEST_CASE("brightness percent to LED level") {
   CHECK(frame::levelFor(10) >= 1);
   for (int p = 1; p <= 100; ++p) CHECK(frame::levelFor(p) >= frame::levelFor(p - 1));
 }
+
+TEST_CASE("the development cap (USB power from a PC) still lights the words") {
+  words::KeySet keys;
+  keys.add(grid::SISCH);
+  keys.add(grid::H7);
+  std::vector<Rgb> out(grid::LED_COUNT);
+  frame::render(keys, false, frame::warmWhite(30), 255, out.data());
+  const float f = frame::capFactor(out.data(), grid::LED_COUNT, tuning::POWER, tuning::DEV_CAP_MA);
+  CHECK(f > 0.1f);
+  frame::scale(out.data(), grid::LED_COUNT, f);
+  CHECK(frame::estimateMilliamps(out.data(), grid::LED_COUNT, tuning::POWER) <= tuning::DEV_CAP_MA);
+}

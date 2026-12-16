@@ -21,7 +21,8 @@ supply; if only the PC's USB powers it, build with `--dev-cap` (LEDs capped at 0
 - [ ] Flash over USB, open the monitor. Expect `wordclock 0.1.0, boot 1, reset: power on` and a line
       `setup WiFi "Wordclock", password xxxxxxxxxx`. **Write the password on the label.** It must be the
       same after a restart.
-- [ ] With a new DS3231: `time not valid` every 10 s. (Set the time in section 2.)
+- [ ] With a new DS3231: `time not valid` every 10 s. (Set the time in section 2.) Without a valid time
+      the clock keeps the setup WiFi on for 20 minutes, then listens for DCF77 for 10 (WiFi off), and so on.
 - [ ] Lux changes when you cover the sensor hole; unplug the BH1750: `BH1750 not answering`; plug it back: `answering`.
 - [ ] Hold the button 3 s and release: `button: restart`, the board restarts.
 - [ ] Hold it 10 s: `button: release now for a factory reset`; release: it restarts, the password is unchanged.
@@ -63,8 +64,12 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
       with the page's "Upload firmware file". It restarts, crashes after 30 s, and comes back on **0.1.1**
       by itself; the log says `rolled back from upload`. Set the version back and rebuild normally.
 - [ ] Start an upload and pull the USB-C power halfway: the clock boots the old version.
-- [ ] Note: restarting the clock (button or power) during the 10-minute trial also returns to the old
-      version. That's the safe direction; the next daily check installs the new one again.
+- [ ] Publish one more version (0.1.3), press "Check now" and pull the USB-C power **during the
+      download** (within the first ~20 s). The old version boots; the next "Check now" installs 0.1.3
+      normally (an interrupted download is never held against a version).
+- [ ] Note: restarting the clock (button or power) during the 10-minute trial counts as a failed trial:
+      the clock returns to the old version and won't install that version again. Publish a newer
+      version to try again.
 
 ## 5. LED glitch test (LEDs wired, 1 hour)
 
@@ -122,6 +127,10 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
 - [ ] Set `INJECT_ACTIVE_HIGH` in `firmware/wordclock/src/app/app.cpp` to `false`, rebuild, flash: same
       result (the decoder detects the inverted signal by itself).
 - [ ] Flash the normal build, remove the jumper, reconnect J4, and set the real time from your phone.
+- [ ] **WiFi off and on again** (normal build, home WiFi joined): on the page press "Listen for DCF77
+      now". The setup WiFi disappears; after 10 minutes (no signal in the US) the log says
+      `DCF77: stopped listening, WiFi on`. Check that the setup WiFi, the home WiFi, the page and
+      `wordclock.local` all come back. This is what happens after every DCF77 window in Germany.
 
 ## 10. In Germany
 

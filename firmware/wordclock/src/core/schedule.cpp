@@ -18,7 +18,7 @@ bool DcfPlanner::listen(const DcfInputs& in) {
 
   if (!in.timeValid) {
     dayLeftS_ = 0;
-    result = !in.phoneOnAp && in.uptimeS % 1800 < 600;
+    result = !in.phoneOnAp && !in.homeUp && in.uptimeS % 1800 >= 1200;  // WiFi first, then listen
   } else if (in.lastSyncUtc != 0 && in.nowUtc - in.lastSyncUtc < 86400) {
     dayLeftS_ = 0;
   } else {

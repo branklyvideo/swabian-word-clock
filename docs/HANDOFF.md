@@ -22,7 +22,12 @@
 - **Layout:** `src/core/` pure logic (tested), `src/hw/` drivers and network, `src/app/app.cpp` wiring, `src/app/page_html.h` the setup page. Generated tables: `python -m clock firmware`.
 - **Placeholders to tune on the clock** (bench checklist section 7): `tuning::POWER`, `WARMEST`, `COOLEST`, `ROSE` in `src/core/tuning.h`; `darkestPct` in `src/core/settings.h`; `WIFI_TX_POWER` in `src/app/config.h` (starts at 8.5 dBm).
 - **LED library:** Adafruit NeoPixel until the soak test (checklist section 5) says otherwise; only `src/hw/leds.cpp` knows it.
-- **Decisions made while building** are in the plan's ledger (`.superpowers/sdd/2026-12-16-firmware/progress.md`, git-ignored) and summarised in the final message of that session.
+- **Decisions made while building** (2026-12-16):
+  - Time without a valid DS3231 time: 20 minutes setup WiFi, then 10 minutes DCF77 listening, repeating; never listening while the home WiFi is up.
+  - A good DS3231 read sets the system clock; 3 failed reads in a row before "not answering"; single failures fall back to the system clock.
+  - Updates: "pending" is written only after a complete download or upload, so an interrupted download is retried; a restart during the 10-minute trial blacklists that version. A 60 s loop watchdog (fed during downloads) restarts a hung version, which rolls it back.
+  - Development cap = dark base + 400 mA. Current-test phases 10 s. Setup WiFi starts at 8.5 dBm.
+- **Deferred minors from the final review:** brightness eases in 1 s steps (may stair-step at low levels); "Check now" restarts before the page gets its reply; `/api/preview` accepts 0 %; the watchdog is armed at the end of `begin()`; the setup password is drawn before the radio is on (pseudo-random); POST routes accept cross-site posts from pages opened on her network; `fw.py upload` sends whatever variant was built last; the DCF77 planner's day window can stretch at the 49.7-day `millis()` wrap; the DCF77 interrupt stays attached when not listening.
 
 ## Pages (claude.ai artifacts, private to the user)
 

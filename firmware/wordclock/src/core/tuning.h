@@ -18,4 +18,8 @@ constexpr frame::Rgb ROSE = {255, 40, 90};
 // mA per channel at 255 (r, g, b) and with every LED dark: conservative until measured.
 constexpr frame::PowerModel POWER = {20.0f, 20.0f, 20.0f, 400.0f};
 
+// Current caps (mA): the normal build, and the development build for USB power from a PC.
+constexpr float CAP_MA = 2500.0f;
+constexpr float DEV_CAP_MA = POWER.mA_base + 400.0f;  // "LEDs at 0.4 A" on top of the dark base
+
 }  // namespace tuning

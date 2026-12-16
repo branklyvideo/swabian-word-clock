@@ -68,12 +68,19 @@ TEST_CASE("a day window blocked by a phone runs its 600 seconds once the phone l
   CHECK_FALSE(p.listen(valid(start + 900, stale, 5900)));
 }
 
-TEST_CASE("without a valid time: 10 minutes listening, 20 minutes WiFi") {
+TEST_CASE("without a valid time: 20 minutes WiFi first, then 10 minutes listening") {
   DcfPlanner p;
-  CHECK(p.listen(DcfInputs{false, 0, 0, 100, false}));
-  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 700, false}));
-  CHECK(p.listen(DcfInputs{false, 0, 0, 1900, false}));
-  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 1901, true}));
+  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 1, false, false}));    // the setup WiFi is up after boot
+  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 1199, false, false}));
+  CHECK(p.listen(DcfInputs{false, 0, 0, 1200, false, false}));
+  CHECK(p.listen(DcfInputs{false, 0, 0, 1799, false, false}));
+  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 1800, false, false}));
+  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 1300, true, false}));  // a phone on the setup WiFi
+}
+
+TEST_CASE("without a valid time but with the home WiFi up, internet time comes first") {
+  DcfPlanner p;
+  CHECK_FALSE(p.listen(DcfInputs{false, 0, 0, 1300, false, true}));
 }
 
 TEST_CASE("the night window works on the spring-forward night") {

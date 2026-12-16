@@ -13,10 +13,12 @@ struct DcfInputs {
   int64_t lastSyncUtc; // last success of any source; 0 = never
   uint32_t uptimeS;
   bool phoneOnAp;      // a phone is connected to the setup WiFi
+  bool homeUp;         // the home WiFi is connected (internet time will come first)
 };
 
 // Call about once a second; true = switch the WiFi off and listen.
-// No valid time: 10 minutes listening in every 30. Valid and synced within 24 h: never.
+// No valid time: 20 minutes WiFi, then 10 minutes listening (never while the home WiFi is up).
+// Valid and synced within 24 h: never.
 // Otherwise 02:00-04:00 local, and 600 s windows from 11:00 and 16:00 local. A phone on the
 // setup WiFi blocks listening; a blocked day window keeps its 600 s until 20:00.
 class DcfPlanner {
