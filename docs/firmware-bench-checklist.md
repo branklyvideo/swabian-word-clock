@@ -75,3 +75,14 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
 - [ ] On fail: tell Claude. `firmware/wordclock/src/hw/leds.cpp` is the only file that knows the LED
       library; it switches to FastLED 3.10.3 and you repeat this test.
 - [ ] Flash the normal build afterwards.
+
+## 6. The display
+
+- [ ] The time reads right and the words fade over about a second when the minute changes.
+- [ ] Cover the sensor hole: the clock dims smoothly over ~15 s; uncover: it comes back up.
+- [ ] Unplug the BH1750: the brightness settles in the middle between darkest and brightest.
+- [ ] Drag "Darkest" or "Brightest" on the page: the clock shows that brightness while you drag, then
+      returns to auto-dim after 10 s.
+- [ ] With no valid time (new DS3231 without a battery, or after its battery was out): only the four
+      corner dots glow, dimly.
+- [ ] Hold the button 10 s: the corner dots blink when it's time to release.

@@ -61,6 +61,9 @@ words::KeySet curKeys;
 bool curBirthday = false, fading = false, firstFrame = true;
 uint32_t fadeStartMs = 0, lastFrameMs = 0;
 constexpr uint32_t FADE_MS = 1000;
+brightness::Easer easer;
+float previewPct = 0;
+uint32_t previewUntilMs = 0, dotFlashUntilMs = 0;
 #if defined(WORDCLOCK_DEV_CAP)
 constexpr float CAP_MA = 400;
 #else
@@ -191,11 +194,27 @@ Content content(uint32_t ms) {
   c.level = frame::levelFor(30);
   return c;
 #endif
-  if (timeValid) {
-    const germantime::Civil l = germantime::toLocal(nowUtc).civil;
-    c.keys = words::keysFor(l.hour, l.minute, cfg.style, cfg.sisch);
+  if (static_cast<int32_t>(dotFlashUntilMs - ms) > 0) {  // factory reset armed: blink the corner dots
+    if ((ms / 250) % 2 == 0)
+      for (int k = grid::D1; k <= grid::D4; ++k) c.keys.add(static_cast<grid::Key>(k));
+    return c;
   }
+  const bool previewing = static_cast<int32_t>(previewUntilMs - ms) > 0;
+  c.level = frame::levelFor(previewing ? previewPct : brightnessPct);
+  if (!timeValid) {  // a quiet "needs setup" sign instead of a wrong time
+    for (int k = grid::D1; k <= grid::D4; ++k) c.keys.add(static_cast<grid::Key>(k));
+    if (!previewing) c.level = frame::levelFor(cfg.darkestPct);
+    return c;
+  }
+  const germantime::Civil l = germantime::toLocal(nowUtc).civil;
+  c.keys = words::keysFor(l.hour, l.minute, cfg.style, cfg.sisch);
+  c.birthday = settings::isBirthday(cfg, l.year, l.month, l.day);
   return c;
+}
+
+void updateBrightness(float dtSeconds) {
+  const float targetPct = lightOk ? brightness::targetPct(lux, cfg) : brightness::fallbackPct(cfg);
+  brightnessPct = easer.step(targetPct, dtSeconds);
 }
 
 void display(uint32_t ms) {
@@ -238,6 +257,7 @@ void handleButton(uint32_t ms) {
       ESP.restart();
       break;
     case button::Action::FactoryResetArmed:
+      dotFlashUntilMs = ms + 2000;
       logEvent("button: release now for a factory reset");
       break;
     case button::Action::None:
@@ -292,6 +312,11 @@ void setTimeFromPhone(int64_t utc) { setTime(utc, store::Source::Phone); }
 
 String checkUpdateNow() { return runUpdateCheck(); }
 
+void preview(float pct) {
+  previewPct = constrain(pct, 0.0f, 100.0f);
+  previewUntilMs = millis() + 10000;
+}
+
 String logText() {
   String out;
   for (int i = 0; i < events.size(); ++i) {
@@ -335,6 +360,10 @@ void begin() {
   if (!rtcOk) logEvent("DS3231 not found");
   lightOk = light::begin();
   if (!lightOk) logEvent("BH1750 not found");
+  delay(200);  // the first measurement takes up to 180 ms
+  if (lightOk) lightOk = light::read(lux);
+  easer.reset(lightOk ? brightness::targetPct(lux, cfg) : brightness::fallbackPct(cfg));
+  brightnessPct = easer.value();
   button::begin();
   readTime();
   logEvent(timeValid ? "time valid from DS3231" : "time not valid");
@@ -372,6 +401,7 @@ void loop() {
     if (ok) lux = l;
     if (ok != lightOk) logEvent(ok ? "BH1750 answering" : "BH1750 not answering");
     lightOk = ok;
+    updateBrightness(1.0f);
     internetTime();
     dailyUpdate();
     updater::loop(ms / 1000);

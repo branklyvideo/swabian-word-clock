@@ -91,6 +91,10 @@ void begin() {
     net::forgetHome();
     sendText(200, "forgotten");
   });
+  server.on("/api/preview", HTTP_POST, [] {
+    app::preview(server.arg("pct").toFloat());
+    sendText(200, "ok");
+  });
   server.on("/api/update/check", HTTP_POST, [] { sendText(200, app::checkUpdateNow()); });
   server.on(
       "/update", HTTP_POST,
