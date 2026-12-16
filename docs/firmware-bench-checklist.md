@@ -1,0 +1,27 @@
+# Firmware bench checklist
+
+The firmware is written and its logic is tested on the PC. These checks need the real hardware.
+Work through them in order. Commands run from the repo root; `COMx` is the SuperMini's USB port
+(see Device Manager), `.venv/Scripts/python` is the project's Python.
+
+Build and flash:
+
+```
+.venv/Scripts/python firmware/tools/fw.py compile
+.venv/Scripts/python firmware/tools/fw.py upload --port COMx       # first time: over USB
+.venv/Scripts/python firmware/tools/fw.py monitor --port COMx      # serial log, 115200
+```
+
+After the first USB flash you can upload over WiFi: `fw.py upload --ip 192.168.4.1` (joined to the
+clock's setup WiFi) or its home-network IP. With LEDs connected, power the clock from its USB-C
+supply; if only the PC's USB powers it, build with `--dev-cap` (LEDs capped at 0.4 A).
+
+## 1. Perfboard basics (no LEDs needed)
+
+- [ ] Flash over USB, open the monitor. Expect `wordclock 0.1.0, boot 1, reset: power on` and a line
+      `setup WiFi "Wordclock", password xxxxxxxxxx`. **Write the password on the label.** It must be the
+      same after a restart.
+- [ ] With a new DS3231: `time not valid` every 10 s. (Set the time in section 2.)
+- [ ] Lux changes when you cover the sensor hole; unplug the BH1750: `BH1750 not answering`; plug it back: `answering`.
+- [ ] Hold the button 3 s and release: `button: restart`, the board restarts.
+- [ ] Hold it 10 s: `button: release now for a factory reset`; release: it restarts, the password is unchanged.
