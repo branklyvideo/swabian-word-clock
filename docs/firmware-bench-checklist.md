@@ -65,3 +65,13 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
 - [ ] Start an upload and pull the USB-C power halfway: the clock boots the old version.
 - [ ] Note: restarting the clock (button or power) during the 10-minute trial also returns to the old
       version. That's the safe direction; the next daily check installs the new one again.
+
+## 5. LED glitch test (LEDs wired, 1 hour)
+
+- [ ] Build `fw.py compile --soak` (add `--dev-cap` if the PC's USB powers the clock) and flash it. The
+      clock fades through every word, one after the other, at 30 %.
+- [ ] Keep a phone on the setup WiFi reloading the page every few seconds, for an hour. **Any flicker,
+      wrong colour or stray lit LED = fail.**
+- [ ] On fail: tell Claude. `firmware/wordclock/src/hw/leds.cpp` is the only file that knows the LED
+      library; it switches to FastLED 3.10.3 and you repeat this test.
+- [ ] Flash the normal build afterwards.

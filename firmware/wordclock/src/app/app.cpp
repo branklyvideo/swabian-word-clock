@@ -7,11 +7,15 @@
 #include <stdarg.h>
 #include <sys/time.h>
 
+#include "../core/brightness.h"
 #include "../core/eventlog.h"
+#include "../core/frame.h"
 #include "../core/germantime.h"
 #include "../core/jsonesc.h"
 #include "../core/schedule.h"
+#include "../core/tuning.h"
 #include "../hw/button.h"
+#include "../hw/leds.h"
 #include "../hw/light_bh1750.h"
 #include "../hw/net.h"
 #include "../hw/rtc_ds3231.h"
@@ -44,6 +48,24 @@ const char* resetText = "";
 // internet time
 bool ntpEverTried = false, ntpLastOk = false;
 uint32_t ntpLastTryS = 0;
+
+// display
+struct Content {
+  words::KeySet keys;
+  bool birthday;
+  uint8_t level;
+  bool cap;  // apply the current cap (off only for the current test's 10 LEDs)
+};
+frame::Rgb lastOut[grid::LED_COUNT], fadeFrom[grid::LED_COUNT], target[grid::LED_COUNT], out[grid::LED_COUNT];
+words::KeySet curKeys;
+bool curBirthday = false, fading = false, firstFrame = true;
+uint32_t fadeStartMs = 0, lastFrameMs = 0;
+constexpr uint32_t FADE_MS = 1000;
+#if defined(WORDCLOCK_DEV_CAP)
+constexpr float CAP_MA = 400;
+#else
+constexpr float CAP_MA = 2500;
+#endif
 
 // daily update check
 uint32_t updateDayYmd = 0;
@@ -162,6 +184,46 @@ void dailyUpdate() {
   }
 }
 
+Content content(uint32_t ms) {
+  Content c{words::KeySet(), false, frame::levelFor(50), true};
+#if defined(WORDCLOCK_SOAK)
+  c.keys.add(static_cast<grid::Key>((ms / 2000) % grid::KEY_COUNT));
+  c.level = frame::levelFor(30);
+  return c;
+#endif
+  if (timeValid) {
+    const germantime::Civil l = germantime::toLocal(nowUtc).civil;
+    c.keys = words::keysFor(l.hour, l.minute, cfg.style, cfg.sisch);
+  }
+  return c;
+}
+
+void display(uint32_t ms) {
+  const uint32_t interval = listening ? 1000 : (fading ? 20 : 50);
+  if (ms - lastFrameMs < interval && !firstFrame) return;
+  lastFrameMs = ms;
+  const Content c = content(ms);
+  if (firstFrame || c.keys != curKeys || c.birthday != curBirthday) {
+    memcpy(fadeFrom, lastOut, sizeof(lastOut));
+    curKeys = c.keys;
+    curBirthday = c.birthday;
+    fadeStartMs = ms;
+    fading = !listening && !firstFrame;
+    firstFrame = false;
+  }
+  frame::render(c.keys, c.birthday, frame::warmWhite(cfg.warmth), c.level, target);
+  if (fading) {
+    const uint32_t p = ms - fadeStartMs;
+    if (p >= FADE_MS) fading = false;
+    frame::crossfade(fadeFrom, target, p >= FADE_MS ? 1000 : static_cast<uint16_t>(p), out, grid::LED_COUNT);
+  } else {
+    memcpy(out, target, sizeof(out));
+  }
+  if (c.cap) frame::scale(out, grid::LED_COUNT, frame::capFactor(out, grid::LED_COUNT, tuning::POWER, CAP_MA));
+  leds::show(out);
+  memcpy(lastOut, out, sizeof(out));
+}
+
 void handleButton(uint32_t ms) {
   switch (button::poll(ms)) {
     case button::Action::Restart:
@@ -260,6 +322,7 @@ void logEvent(const char* fmt, ...) {
 void begin() {
   pinMode(PIN_BOARD_LED, OUTPUT);
   digitalWrite(PIN_BOARD_LED, HIGH);  // blue LED off
+  leds::begin();                      // dark at once
   Serial.begin(115200);
   Wire.begin(PIN_SDA, PIN_SCL);
   store::begin();
@@ -285,6 +348,12 @@ void begin() {
 #if defined(WORDCLOCK_CRASH_TEST)
   logEvent("CRASH TEST BUILD: crashes 30 s after start");
 #endif
+#if defined(WORDCLOCK_SOAK)
+  logEvent("SOAK BUILD: fades through every word");
+#endif
+#if defined(WORDCLOCK_DEV_CAP)
+  logEvent("development build: LEDs capped at 0.4 A");
+#endif
 }
 
 void loop() {
@@ -307,6 +376,7 @@ void loop() {
     dailyUpdate();
     updater::loop(ms / 1000);
   }
+  display(ms);
 #if defined(WORDCLOCK_CRASH_TEST)
   if (ms > 30000) abort();
 #endif
