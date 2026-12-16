@@ -43,6 +43,25 @@ void handleTime() {
   sendText(200, "ok");
 }
 
+void handleWifi() {
+  const String ssid = server.arg("ssid");
+  if (ssid.isEmpty() || ssid.length() > 32 || server.arg("pass").length() > 63) {
+    sendText(400, "network name (1-32 characters) and password (up to 63) please");
+    return;
+  }
+  net::joinHome(ssid, server.arg("pass"));
+  sendText(200, "joining");
+}
+
+void handleScanResult() {
+  String json;
+  if (!net::scanResult(json)) {
+    sendText(202, "scanning");
+    return;
+  }
+  server.send(200, "application/json", json);
+}
+
 // Phones probe a few URLs after joining a WiFi; redirecting them opens the page by itself.
 void handleNotFound() {
   if (server.client().localIP() == WiFi.softAPIP()) {
@@ -61,6 +80,16 @@ void begin() {
   server.on("/api/settings", HTTP_POST, handleSettings);
   server.on("/api/time", HTTP_POST, handleTime);
   server.on("/api/log", HTTP_GET, [] { sendText(200, app::logText()); });
+  server.on("/api/scan", HTTP_POST, [] {
+    net::scanStart();
+    sendText(200, "scanning");
+  });
+  server.on("/api/scan", HTTP_GET, handleScanResult);
+  server.on("/api/wifi", HTTP_POST, handleWifi);
+  server.on("/api/wifi/forget", HTTP_POST, [] {
+    net::forgetHome();
+    sendText(200, "forgotten");
+  });
   server.onNotFound(handleNotFound);
   server.begin();
 }

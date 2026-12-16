@@ -37,3 +37,13 @@ supply; if only the PC's USB powers it, build with `--dev-cap` (LEDs capped at 0
 - [ ] **Range test:** walk away with the phone and note where the page stops loading. The firmware
       starts at 8.5 dBm (`WIFI_TX_POWER` in `firmware/wordclock/src/app/config.h`); if the range is too
       short, try `WIFI_POWER_11dBm` or higher, rebuild, repeat, and keep the best working value.
+
+## 3. Home WiFi and internet time
+
+- [ ] Make a phone hotspot named `Test Netz äöü` with the password `a&b=c+d#e%f 1`. On the page: "Find
+      networks", pick it, type the password, Join. Within a minute the page shows it connected with an
+      IP, and the log shows `time set by internet`.
+- [ ] Turn the hotspot off: the log says `home WiFi lost`; a second phone on the setup WiFi can still
+      use the page smoothly (the clock retries the home WiFi only every 5 minutes after the first tries).
+- [ ] Join your real WiFi. `http://wordclock.local` opens the page from a laptop on the same network
+      (Android phones may need the IP shown on the page instead).

@@ -8,6 +8,7 @@
 #include "../core/eventlog.h"
 #include "../core/germantime.h"
 #include "../core/jsonesc.h"
+#include "../core/schedule.h"
 #include "../hw/button.h"
 #include "../hw/light_bh1750.h"
 #include "../hw/net.h"
@@ -36,6 +37,10 @@ String lastCheck, lastCheckResult;
 bool listening = false;
 String testMode;
 const char* resetText = "";
+
+// internet time
+bool ntpEverTried = false, ntpLastOk = false;
+uint32_t ntpLastTryS = 0;
 
 // light
 bool lightOk = false;
@@ -102,6 +107,21 @@ void report() {
                   lux, lightOk ? "" : " (no sensor)");
   } else {
     Serial.printf("[%lu] time not valid, lux %.1f%s\n", millis() / 1000, lux, lightOk ? "" : " (no sensor)");
+  }
+}
+
+void internetTime() {
+  const uint32_t up = millis() / 1000;
+  if (net::homeUp() && schedule::ntpDue(up, ntpEverTried, ntpLastTryS, ntpLastOk)) {
+    net::startNtp();
+    ntpEverTried = true;
+    ntpLastTryS = up;
+    ntpLastOk = false;
+  }
+  int64_t utc;
+  if (net::ntpPoll(utc)) {
+    ntpLastOk = true;
+    setTime(utc, store::Source::Internet);
   }
 }
 
@@ -236,6 +256,7 @@ void loop() {
     if (ok) lux = l;
     if (ok != lightOk) logEvent(ok ? "BH1750 answering" : "BH1750 not answering");
     lightOk = ok;
+    internetTime();
   }
   if (ms - lastReportMs >= 10000) {
     lastReportMs = ms;
