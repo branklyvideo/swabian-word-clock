@@ -226,7 +226,7 @@ a{color:var(--acc)}
 
 <script>
 {
-const NET={'5V':'#d7263d',GND:'#1b1b1b','3V3':'#f18f01',DATA:'#2e9e44',SDA:'#1f5fbf',SCL:'#33b5e5',DCF:'#c9a400',BTN:'#8e44ad'};
+const NET={'5V':'#d7263d',GND:'#1b1b1b','3V3':'#ffffff',DATA:'#2e9e44',SDA:'#1f5fbf',SCL:'#33b5e5',DCF:'#c9a400',BTN:'#8e44ad'};
 const U=28,OX=3.7*U,OY=2.9*U,W=(23+7.4)*U,H=(17+5.2)*U;
 let st={cur:1,view:'front',done:[]};
 try{const s=JSON.parse(localStorage.getItem('wc-perfboard-v1')||'null');if(s)st=Object.assign(st,s)}catch(e){}
@@ -263,7 +263,7 @@ function draw(){
  const back=st.view==='back',X=c=>(back?23-c:c)*U+OX,Y=r=>r*U+OY,R=x=>x.toFixed(1);
  const side=s=>back?({r:'l',l:'r'}[s]||s):s;
  const txt=(x,y,t,a,sz,fill,w)=>`<text x="${R(x)}" y="${R(y)}" text-anchor="${a}" dominant-baseline="middle" font-size="${sz}" font-weight="${w||600}" fill="${fill}">${esc(t)}</text>`;
- const label=(c,r,t,s,fill,sz)=>{s=side(s);const x=X(c),y=Y(r);const o={r:[.42*U,0,'start'],l:[-.42*U,0,'end'],d:[0,.95*U,'middle'],u:[0,-.6*U,'middle']}[s];return txt(x+o[0],y+o[1],t,o[2],sz||10,fill||'#1d1b18')};
+ const label=(c,r,t,s,fill,sz)=>{s=side(s);const x=X(c),y=Y(r);const o={r:[.42*U,0,'start'],l:[-.42*U,0,'end'],d:[0,.95*U,'middle'],u:[0,-.6*U,'middle']}[s];fill=fill||'#1d1b18';const out=txt(x+o[0],y+o[1],t,o[2],sz||10,fill);return fill==='#1d1b18'?out.replace('<text ','<text stroke="#f3efe6" stroke-width="3" paint-order="stroke" '):out};  // a light halo keeps dark labels readable over wires
  const pad=(c,r)=>`<circle cx="${R(X(c))}" cy="${R(Y(r))}" r="${.26*U}" fill="#d9d9d9" stroke="#555" stroke-width="1"/>`;
  let s='';
  // board, holes, mounting holes, numbers
@@ -275,9 +275,13 @@ function draw(){
  for(let r=0;r<18;r++)if(r%2==0||r==17)s+=txt(Math.min(X(-2.28),X(25.28))-.45*U,Y(r),r+1,'end',11,'var(--soft)',400);
  // wiring (solder side) as one layer
  let wires='';
- for(const [a,b,net,step,heavy] of BUS)wires+=`<g data-s="${step}"><line x1="${R(X(a[0]))}" y1="${R(Y(a[1]))}" x2="${R(X(b[0]))}" y2="${R(Y(b[1]))}" stroke="${NET[net]}" stroke-width="${heavy?.5*U:.3*U}" stroke-linecap="round"/></g>`;
+ for(const [a,b,net,step,heavy] of BUS){
+  const ln=(col,w)=>`<line x1="${R(X(a[0]))}" y1="${R(Y(a[1]))}" x2="${R(X(b[0]))}" y2="${R(Y(b[1]))}" stroke="${col}" stroke-width="${R(w)}" stroke-linecap="round"/>`;
+  const w=heavy?.5*U:.3*U;
+  wires+=`<g data-s="${step}">${net==='3V3'?ln('#3a2f1f',w+4)+ln(NET[net],w):ln(NET[net],w)}</g>`;  // the white 3.3 V line gets a dark edge
+ }
  const busLbl=[[[6,0],'5 V','5V',5],[[6,17],'GND','GND',5],[[6,15],'3.3 V','3V3',5]];
- for(const [p,t,net,step] of busLbl)wires+=`<g data-s="${step}">${txt(X(p[0]),Y(p[1])-.48*U,t,'middle',11,NET[net]==='#1b1b1b'?'#1b1b1b':NET[net],800)}</g>`;
+ for(const [p,t,net,step] of busLbl)wires+=`<g data-s="${step}">${txt(X(p[0]),Y(p[1])-.48*U,t,'middle',11,net==='3V3'?'#1d1b18':NET[net],800)}</g>`;
  for(const [a,b,net,step,bend,lab] of JMP){
   const x0=X(a[0]),y0=Y(a[1]),x1=X(b[0]),y1=Y(b[1]),bd=back?-bend:bend,cx=(x0+x1)/2-(y1-y0)*bd,cy=(y0+y1)/2+(x1-x0)*bd;
   wires+=`<g data-s="${step}"><path d="M${R(x0)} ${R(y0)}Q${R(cx)} ${R(cy)} ${R(x1)} ${R(y1)}" fill="none" stroke="${NET[net]}" stroke-width="${.11*U}" stroke-linecap="round"/>`+
