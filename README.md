@@ -196,7 +196,7 @@ word may glow.
   by 2 x M3 x 8 screws and nuts.
 - **Diodes.** Solder a 1N5822 diode inline at each USB-C board: VBUS to the anode, cathode
   to the 5 V bus, in heat-shrink. Then both sockets can be plugged in at once safely.
-- **Perfboard** (layout `docs/perfboard/perfboard.png`; step-by-step soldering guide `docs/perfboard/assembly.html`, open it in a browser) on the cover's four posts, with M2 self-tapping screws. The posts fit a
+- **Perfboard** (layout `docs/perfboard/perfboard.png`; step-by-step soldering guide `docs/perfboard/assembly.html`, open it in a browser, or print `docs/perfboard/assembly.pdf`) on the cover's four posts, with M2 self-tapping screws. The posts fit a
   70 x 50 mm board with its holes 66 x 44 mm apart (measured).
 - **DS3231** on foam tape beside the perfboard.
 - **BH1750** glued behind the top-wall hole, with its chip over the hole.

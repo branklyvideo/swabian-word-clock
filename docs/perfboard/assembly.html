@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Word clock perfboard</title>
-<meta name="claude:search" content="A step-by-step bench guide for soldering the control board of a word clock on a 7 x 5 cm perfboard: an ESP32-C3 SuperMini, a 74AHCT125 level shifter, a button, a capacitor and six plugs. A large drawing of the board highlights the parts and wires of each step and flips to a mirrored solder-side view. Includes the parts list, multimeter checks, the first power-up and flashing the firmware, like an electronics kit manual.">
+<meta name="claude:search" content="A step-by-step bench guide for soldering the control board of a word clock on a 7 x 5 cm perfboard: an ESP32-C3 SuperMini, a 74AHCT125 level shifter, a button, a capacitor and six plugs. A large drawing of the board highlights the parts and wires of each step and flips to a mirrored solder-side view. Includes the parts list, multimeter checks, the first power-up and flashing the firmware, like an electronics kit manual. Printed, it becomes a bench sheet with both board views.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -54,15 +54,38 @@ th{font-size:14px;color:var(--soft);font-weight:600}
 a{color:var(--acc)}
 @media(max-width:600px){table{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){ol.steps>li{transition:box-shadow .15s}}
+.printfig{display:none}
+@media print{
+ @page{size:letter;margin:11mm}
+ :root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#444;--line:#999;--card:#f2f0ec}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:9.5pt;line-height:1.35;display:flex;flex-direction:column}
+ header{order:1}.parts{order:2}.mainband{order:3}
+ .band{padding:3mm 0}
+ h1{font-size:20pt}h2{font-size:13pt;margin-bottom:2mm}h3{font-size:11pt}
+ .lead{font-size:9.5pt}
+ .boardcol,.bar,.viewnote,.copy{display:none}
+ .main{display:block}
+ ol.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm}
+ ol.steps>li,ol.steps>li.cur{border:1px solid #999;box-shadow:none;padding:3mm 4mm;break-inside:avoid}
+ .printfig{display:block;grid-column:1/-1;border:0!important;padding:0!important;break-inside:avoid}
+ .printfig svg{max-width:140mm;margin:0 auto}
+
+ .parts table{font-size:9pt}th,td{padding:.8mm 2mm}
+ .parts th:nth-child(3),.parts td:nth-child(3){display:none}
+ pre{font-size:9pt;padding:2mm 3mm}pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+ .screen{display:none}
+ a{color:#111}a::after{content:" (" attr(href) ")";font-size:8.5pt;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
   <h1>Word clock perfboard</h1>
-  <p class="lead">The clock's control board on a 7 × 5 cm perfboard (24 × 18 holes): ESP32-C3 SuperMini, 74AHCT125 level shifter, setup button, 1000 µF capacitor and six plugs. Tap a step to light up its parts and wires on the drawing. Holes are counted from the component side: columns 1–24 from the left, rows 1–18 from the top.</p>
+  <p class="lead">The clock's control board on a 7 × 5 cm perfboard (24 × 18 holes): ESP32-C3 SuperMini, 74AHCT125 level shifter, setup button, 1000 µF capacitor and six plugs. <span class="screen">Tap a step to light up its parts and wires on the drawing.</span> Holes are counted from the component side: columns 1–24 from the left, rows 1–18 from the top.</p>
 </div></header>
 
-<section class="band" style="padding-top:0"><div class="wrap main">
+<section class="band mainband" style="padding-top:0"><div class="wrap main">
   <div class="boardcol">
     <div class="boardbox">
       <svg id="board" role="img" aria-label="Perfboard drawing"></svg>
@@ -80,9 +103,10 @@ a{color:var(--acc)}
   </div>
 
   <ol class="steps" id="steps">
+    <li class="printfig" aria-hidden="true"><h3>Component side: where the parts go (steps 1 to 4)</h3><svg id="pf-front"></svg></li>
     <li id="st-1" data-view="front" tabindex="0">
       <h3><b>1</b>Lay out the parts</h3>
-      <p>Everything from the parts list below on the bench. Solder the SuperMini's two 8-pin headers to it (or put two 8-pin female headers on the perfboard, so a dead board can be swapped).</p>
+      <p>Everything from the parts list on the bench. Solder the SuperMini's two 8-pin headers to it (or put two 8-pin female headers on the perfboard, so a dead board can be swapped).</p>
       <p>Compare its pin labels with the drawing: USB at the top; 5V, GND, 3V3, IO4, IO3, IO2, IO1, IO0 down the left; IO5, IO6, IO7, IO8, IO9, IO10, IO20, IO21 down the right.</p>
       <label class="done-row"><input type="checkbox" id="done-1"> Done</label>
     </li>
@@ -110,6 +134,7 @@ a{color:var(--acc)}
       </ul>
       <label class="done-row"><input type="checkbox" id="done-4"> Done</label>
     </li>
+    <li class="printfig" id="pf-back-li" aria-hidden="true"><h3>Solder side, mirrored as you see the board turned over: the wiring (steps 5 to 8)</h3><svg id="pf-back"></svg></li>
     <li id="st-5" data-view="back" tabindex="0">
       <h3><b>5</b>Power buses, solder side</h3>
       <p>Bare tinned wire (0.6 mm), soldered pad to pad along each line. The drawing flips to the solder side, mirrored as you see it with the board turned over. Two bare wires never cross.</p>
@@ -259,8 +284,8 @@ const svg=document.getElementById('board');
 svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function draw(){
- const back=st.view==='back',X=c=>(back?23-c:c)*U+OX,Y=r=>r*U+OY,R=x=>x.toFixed(1);
+function draw(el=svg,view=st.view,cur=st.cur){
+ const back=view==='back',X=c=>(back?23-c:c)*U+OX,Y=r=>r*U+OY,R=x=>x.toFixed(1);
  const side=s=>back?({r:'l',l:'r'}[s]||s):s;
  const txt=(x,y,t,a,sz,fill,w)=>`<text x="${R(x)}" y="${R(y)}" text-anchor="${a}" dominant-baseline="middle" font-size="${sz}" font-weight="${w||600}" fill="${fill}">${esc(t)}</text>`;
  const label=(c,r,t,s,fill,sz)=>{s=side(s);const x=X(c),y=Y(r);const o={r:[.42*U,0,'start'],l:[-.42*U,0,'end'],d:[0,.95*U,'middle'],u:[0,-.6*U,'middle']}[s];fill=fill||'#1d1b18';const out=txt(x+o[0],y+o[1],t,o[2],sz||10,fill);return fill==='#1d1b18'?out.replace('<text ','<text stroke="#f3efe6" stroke-width="3" paint-order="stroke" '):out};  // a light halo keeps dark labels readable over wires
@@ -312,12 +337,12 @@ function draw(){
  }
  // on the solder side the wiring is drawn over the parts; their labels go on top again
  s+=back?parts+wires+parts.replace(/<(rect|circle|path)[^>]*\/>/g,''):`<g opacity=".45">${wires}</g>`+parts;
- svg.innerHTML=s;
- // step highlighting
- for(const g of svg.querySelectorAll('[data-s]')){const n=+g.dataset.s;g.style.opacity=st.cur===1||n===st.cur?1:n<st.cur?.9:.14}
+ el.innerHTML=s;
+ // step highlighting; cur 0 (print) or 1 (overview) shows everything
+ for(const g of el.querySelectorAll('[data-s]')){const n=+g.dataset.s;g.style.opacity=cur<=1||n===cur?1:n<cur?.9:.14}
 }
 
-const items=[...document.querySelectorAll('#steps>li')],N=items.length;
+const items=[...document.querySelectorAll('#steps>li[id^="st-"]')],N=items.length;
 function show(n,scroll){
  st.cur=Math.max(1,Math.min(N,n));
  const li=items[st.cur-1];st.view=li.dataset.view||st.view;
@@ -347,6 +372,7 @@ document.getElementById('v-front').addEventListener('click',()=>setView('front')
 document.getElementById('v-back').addEventListener('click',()=>setView('back'));
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight')show(st.cur+1,true);if(e.key==='ArrowLeft')show(st.cur-1,true)});
 for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)});
+for(const [id,v] of [['pf-front','front'],['pf-back','back']]){const e=document.getElementById(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);draw(e,v,0)}
 const view0=st.view;show(st.cur,false);if(view0!==st.view)setView(view0);
 }
 </script>
