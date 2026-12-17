@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word clock perfboard</title>
+<meta name="claude:search" content="A step-by-step bench guide for soldering the control board of a word clock on a 7 x 5 cm perfboard: an ESP32-C3 SuperMini, a 74AHCT125 level shifter, a button, a capacitor and six plugs. A large drawing of the board highlights the parts and wires of each step and flips to a mirrored solder-side view. Includes the parts list, multimeter checks, the first power-up and flashing the firmware, like an electronics kit manual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#eceae6);--soft:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e2e0dc,#2a2d33);--card:light-dark(#f6f4f0,#1a1d21);--acc:#0f7f8c;--acc-ink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px}
+h3{font-size:18px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 10px}
+.lead{max-width:70ch;color:var(--soft);margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.boardcol{position:sticky;top:12px}
+@media(max-width:900px){.boardcol{position:static}}
+.boardbox{background:var(--card);border-radius:14px;padding:12px}
+svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.now{flex:1 1 180px;font-weight:600}
+.viewnote{font-size:14px;color:var(--soft);margin:8px 2px 0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps>li{border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;cursor:pointer;background:var(--bg)}
+ol.steps>li.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+ol.steps>li.done h3{color:var(--soft)}
+li h3 b{color:var(--acc);margin-right:6px}
+li ul{margin:4px 0 8px;padding-left:20px}
+li ul li{margin:2px 0}
+.done-row{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft);margin-top:4px}
+.done-row input{width:22px;height:22px;accent-color:var(--acc)}
+.warn{font-weight:600}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+pre{background:var(--card);border-radius:10px;padding:12px 14px;margin:6px 0 8px;overflow-x:auto}
+pre code{overflow-wrap:normal;white-space:pre}
+.copy{min-height:36px;padding:4px 12px;font-size:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.parts{background:var(--card)}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){ol.steps>li{transition:box-shadow .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Word clock perfboard</h1>
+  <p class="lead">The clock's control board on a 7 × 5 cm perfboard (24 × 18 holes): ESP32-C3 SuperMini, 74AHCT125 level shifter, setup button, 1000 µF capacitor and six plugs. Tap a step to light up its parts and wires on the drawing. Holes are counted from the component side: columns 1–24 from the left, rows 1–18 from the top.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <div class="boardcol">
+    <div class="boardbox">
+      <svg id="board" role="img" aria-label="Perfboard drawing"></svg>
+      <div class="bar">
+        <button id="prev" aria-label="Previous step">‹ Prev</button>
+        <span class="now" id="now"></span>
+        <button id="next" aria-label="Next step">Next ›</button>
+      </div>
+      <div class="bar">
+        <button id="v-front" aria-pressed="true">Component side</button>
+        <button id="v-back" aria-pressed="false">Solder side</button>
+      </div>
+      <p class="viewnote" id="viewnote"></p>
+    </div>
+  </div>
+
+  <ol class="steps" id="steps">
+    <li id="st-1" data-view="front" tabindex="0">
+      <h3><b>1</b>Lay out the parts</h3>
+      <p>Everything from the parts list below on the bench. Solder the SuperMini's two 8-pin headers to it (or put two 8-pin female headers on the perfboard, so a dead board can be swapped).</p>
+      <p>Compare its pin labels with the drawing: USB at the top; 5V, GND, 3V3, IO4, IO3, IO2, IO1, IO0 down the left; IO5, IO6, IO7, IO8, IO9, IO10, IO20, IO21 down the right.</p>
+      <label class="done-row"><input type="checkbox" id="done-1"> Done</label>
+    </li>
+    <li id="st-2" data-view="front" tabindex="0">
+      <h3><b>2</b>Socket, resistor, button</h3>
+      <ul>
+        <li>DIP-14 socket, notch towards the top edge: pin 1 (1OE) in column 13, row 5; the other row in column 16.</li>
+        <li>R1, 330 Ω, from column 18 to column 21 in row 8.</li>
+        <li>SW1 with its legs in columns 18 and 20, rows 13 and 15 (bend them a little if needed). Only two diagonal legs are wired, column 18 row 13 and column 20 row 15: diagonal legs always switch, whichever way the button sits.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-2"> Done</label>
+    </li>
+    <li id="st-3" data-view="front" tabindex="0">
+      <h3><b>3</b>ESP32-C3 SuperMini</h3>
+      <p>Pins in columns 3 and 9, rows 4 to 11, USB towards the top edge. Solder it flat: the board sits on 6 mm posts in the 30 mm bay.</p>
+      <label class="done-row"><input type="checkbox" id="done-3"> Done</label>
+    </li>
+    <li id="st-4" data-view="front" tabindex="0">
+      <h3><b>4</b>Plugs and capacitor</h3>
+      <ul>
+        <li>Right edge, column 23: J1 (2 pins) rows 2–3, J3 (2) rows 5–6, J2 (3) rows 8–10.</li>
+        <li>Bottom, row 17: J5 columns 3–6, J6 columns 8–11, J4 columns 14–17 (4 pins each).</li>
+        <li>Pin order as labelled on the drawing; the plugs' keys face the board edge.</li>
+        <li>C1 last: + leg in column 20 row 2, − leg (the stripe side) in row 4. <span class="warn">Mind the polarity.</span></li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-4"> Done</label>
+    </li>
+    <li id="st-5" data-view="back" tabindex="0">
+      <h3><b>5</b>Power buses, solder side</h3>
+      <p>Bare tinned wire (0.6 mm), soldered pad to pad along each line. The drawing flips to the solder side, mirrored as you see it with the board turned over. Two bare wires never cross.</p>
+      <ul>
+        <li><b>5 V:</b> row 1 across the top; column 24 down to row 10; stubs to J1, J3 and J2 5V, C1 +, and down column 3 to the ESP's 5V pin.</li>
+        <li><b>GND:</b> row 18 across the bottom; column 1 up to row 5 and across to the ESP's GND pin; column 22 from row 3 down, with stubs to J1, J3 and J2 GND and C1 −; short stubs from J5 GND, J6 GND, J4 G, J4 P and SW1 down to row 18.</li>
+        <li><b>3.3 V:</b> from the ESP's 3V3 pin along column 2 down to row 16, along row 16 to column 14, with stubs to J5 VCC, J6 VCC and J4 VDD.</li>
+        <li>The wider lines carry the LED current (up to 2.5 A): J1 to J3 and J2 on both 5 V and GND. Use 1 mm wire there, or two strands.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-5"> Done</label>
+    </li>
+    <li id="st-6" data-view="back" tabindex="0">
+      <h3><b>6</b>Level shifter power and tie-offs</h3>
+      <ul>
+        <li>Pin 14 (VCC) up column 16 to the 5 V row.</li>
+        <li>The three unused gates must not float. Pins 1, 2, 4, 5 (1OE, 1A, 2OE, 2A): a wire down column 12 from the 5 V row, with a short stub to each pin. Pins 10 and 9 (3OE, 3A): the same down column 17.</li>
+        <li>Their outputs, pins 3, 6 and 8, stay free.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-6"> Done</label>
+    </li>
+    <li id="st-7" data-view="back" tabindex="0">
+      <h3><b>7</b>LED data path</h3>
+      <p>Thin insulated wire on the solder side, soldered straight onto the pin pads: the pins fill their holes, so there's no free hole for a wire on top.</p>
+      <ul>
+        <li>IO5 (column 9 row 4) to 4A, pin 12.</li>
+        <li>4Y, pin 11, to R1's left leg; R1's right leg to J2 DATA.</li>
+        <li>4OE, pin 13, to the GND line in column 22: this switches gate 4 on.</li>
+        <li>Pin 7 (GND) down to the GND row.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-7"> Done</label>
+    </li>
+    <li id="st-8" data-view="back" tabindex="0">
+      <h3><b>8</b>Sensors, DCF77 and button</h3>
+      <ul>
+        <li>IO6 (SDA, column 9 row 5) to J6 SDA, and on to J5 SDA.</li>
+        <li>IO7 (SCL, column 9 row 6) to J6 SCL, and on to J5 SCL.</li>
+        <li>IO3 (column 3 row 8) to J4 T.</li>
+        <li>IO10 (column 9 row 9) to SW1, column 18 row 13.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-8"> Done</label>
+    </li>
+    <li id="st-9" data-view="back" tabindex="0">
+      <h3><b>9</b>Check with the multimeter, no power</h3>
+      <ul>
+        <li>5V to GND, 3.3V to GND, 5V to 3.3V: no short. (C1 makes the reading climb slowly: that's fine.)</li>
+        <li>Beep: IO5 to socket pin 12; socket pin 13 and pin 7 to GND; socket pin 14 and pins 1, 2, 4, 5, 9, 10 to 5V.</li>
+        <li>330 Ω from socket pin 11 to J2 DATA.</li>
+        <li>Beep: J5 VCC, J6 VCC and J4 VDD to the ESP's 3V3 pin; J4 P to GND.</li>
+        <li>Beep: IO6 to the SDA pins of J6 and J5; IO7 to their SCL pins; IO3 to J4 T; IO10 to SW1. Press SW1: IO10 to GND.</li>
+        <li>No solder bridges between neighbouring ESP pins.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-9"> Done</label>
+    </li>
+    <li id="st-10" data-view="front" tabindex="0">
+      <h3><b>10</b>First power</h3>
+      <ul>
+        <li>Socket still empty, no modules plugged. Plug the SuperMini's USB into the PC; nothing on J1.</li>
+        <li>Measure: 5V row about 4.7–5.1 V; 3.3 V row about 3.3 V.</li>
+        <li>Unplug. Press the 74AHCT125 into the socket, notch up: pin 1 at column 13 row 5.</li>
+        <li class="warn">Never connect the PC's USB and a USB-C supply on J1 at the same time.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-10"> Done</label>
+    </li>
+    <li id="st-11" data-view="front" tabindex="0">
+      <h3><b>11</b>Plug in the modules</h3>
+      <ul>
+        <li><b>DS3231</b> (ZS-042) to J6: VCC, GND, SCL, SDA. With a normal CR2032, remove the module's charging resistor (marked 201), or use a rechargeable LIR2032.</li>
+        <li><b>BH1750</b> (GY-302) to J5: VCC, GND, SCL, SDA. Leave ADDR unconnected.</li>
+        <li><b>DCF77</b> (DCF-1060N-03A) to J4: VDD, G, T, P. <span class="warn">3.3 V only.</span> Twist the T and G wires together.</li>
+        <li>Make the cables about 20 cm longer than the straight run, so the cover can lie beside the clock when it's open.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-11"> Done</label>
+    </li>
+    <li id="st-12" data-view="front" tabindex="0">
+      <h3><b>12</b>Flash the firmware and test</h3>
+      <p>From the repo folder, with the SuperMini on the PC's USB (its COM port is in Device Manager under Ports, as "USB JTAG/serial debug unit"):</p>
+      <button class="copy" data-copy="cmds">Copy</button>
+<pre><code id="cmds">.venv/Scripts/python firmware/tools/fw.py compile
+.venv/Scripts/python firmware/tools/fw.py upload --port COM5
+.venv/Scripts/python firmware/tools/fw.py monitor --port COM5</code></pre>
+      <ul>
+        <li>The compile takes about 4 minutes. If the upload doesn't start, hold BOOT while plugging the USB in, then upload again.</li>
+        <li>The monitor shows <code>wordclock 0.1.0, boot 1, reset: power on</code>, then <code>setup WiFi "Wordclock", password …</code>. <span class="warn">Write the password down for the label.</span></li>
+        <li><code>DS3231 not found</code> or <code>BH1750 not found</code>: check that module's plug and the SDA and SCL wires.</li>
+        <li>Then sections 1 and 2 of the <a href="https://github.com/branklyvideo/swabian-word-clock/blob/main/docs/firmware-bench-checklist.md">bench checklist</a>.</li>
+        <li>Before final assembly, tape over the SuperMini's red power LED and any LEDs on the modules, so no light gets into the bay.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-12"> Done</label>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band parts"><div class="wrap">
+  <h2>Parts</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Ref</th><th>Part</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td></td><td>Perfboard 7 × 5 cm, 24 × 18 holes</td><td>Mounting holes 66 × 44 mm apart</td></tr>
+      <tr><td>U1</td><td>ESP32-C3 SuperMini</td><td>With its headers, or 2 × 8-pin female headers</td></tr>
+      <tr><td>U2</td><td>74AHCT125, DIP-14, and a DIP-14 socket</td><td>3.3 V to 5 V for the LED data</td></tr>
+      <tr><td>R1</td><td>330 Ω resistor</td><td>In the LED data line</td></tr>
+      <tr><td>C1</td><td>1000 µF electrolytic, 10 V or more</td><td>Across the LED power</td></tr>
+      <tr><td>SW1</td><td>6 × 6 mm tactile button</td><td>Setup button, cover off</td></tr>
+      <tr><td>J1, J3</td><td>2-pin plugs (JST-XH or pin headers)</td><td>J1 power in, J3 power runners</td></tr>
+      <tr><td>J2</td><td>3-pin plug</td><td>LED strip start: DATA, GND, 5V</td></tr>
+      <tr><td>J4, J5, J6</td><td>4-pin plugs</td><td>DCF77, BH1750, DS3231</td></tr>
+      <tr><td></td><td>Bare tinned wire 0.6 mm, plus 1 mm for the LED current</td><td>Buses on the solder side</td></tr>
+      <tr><td></td><td>Thin insulated wire</td><td>Signal wires on the solder side</td></tr>
+      <tr><td></td><td>Modules: DS3231 (ZS-042) with CR2032, BH1750 (GY-302), DCF-1060N-03A</td><td>Plug into J6, J5, J4</td></tr>
+      <tr><td></td><td>Multimeter, USB-C cable to the PC</td><td>Steps 9 to 12</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<script>
+{
+const NET={'5V':'#d7263d',GND:'#1b1b1b','3V3':'#f18f01',DATA:'#2e9e44',SDA:'#1f5fbf',SCL:'#33b5e5',DCF:'#c9a400',BTN:'#8e44ad'};
+const U=28,OX=3.7*U,OY=2.9*U,W=(23+7.4)*U,H=(17+5.2)*U;
+let st={cur:1,view:'front',done:[]};
+try{const s=JSON.parse(localStorage.getItem('wc-perfboard-v1')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const hd=window.claude?.hot?.data;if(hd&&hd.cur)st=Object.assign(st,hd);
+const save=()=>{try{localStorage.setItem('wc-perfboard-v1',JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+
+// bare wires on the solder side: [from, to, net, step, heavy]
+const BUS=[
+ [[0,0],[19,0],'5V',5],[[19,0],[23,0],'5V',5,1],[[2,0],[2,3],'5V',5],[[23,0],[23,9],'5V',5,1],[[22,4],[23,4],'5V',5,1],
+ [[22,9],[23,9],'5V',5,1],[[22,0],[22,1],'5V',5,1],[[19,0],[19,1],'5V',5,1],
+ [[0,17],[23,17],'GND',5],[[0,4],[0,17],'GND',5],[[0,4],[2,4],'GND',5],[[21,2],[21,8],'GND',5,1],[[21,8],[21,17],'GND',5],
+ [[21,2],[22,2],'GND',5,1],[[21,5],[22,5],'GND',5,1],[[21,8],[22,8],'GND',5,1],[[19,3],[21,3],'GND',5,1],
+ [[3,16],[3,17],'GND',5],[[8,16],[8,17],'GND',5],[[14,16],[14,17],'GND',5],[[16,16],[16,17],'GND',5],[[19,14],[19,17],'GND',5],
+ [[1,15],[13,15],'3V3',5],[[1,5],[1,15],'3V3',5],[[1,5],[2,5],'3V3',5],[[2,15],[2,16],'3V3',5],[[7,15],[7,16],'3V3',5],[[13,15],[13,16],'3V3',5],
+ [[15,0],[15,4],'5V',6],[[11,0],[11,8],'5V',6],[[11,4],[12,4],'5V',6],[[11,5],[12,5],'5V',6],[[11,7],[12,7],'5V',6],[[11,8],[12,8],'5V',6],
+ [[16,0],[16,9],'5V',6],[[15,8],[16,8],'5V',6],[[15,9],[16,9],'5V',6]];
+// insulated wires on the solder side: [from, to, net, step, bend, label]
+const JMP=[
+ [[8,3],[15,6],'DATA',7,-.18,'LED data'],[[15,7],[17,7],'DATA',7,0,''],[[20,7],[22,7],'DATA',7,0,''],[[15,5],[21,6],'GND',7,.12,''],[[12,10],[12,17],'GND',7,.08,''],
+ [[8,4],[10,16],'SDA',8,-.08,'SDA'],[[10,16],[5,16],'SDA',8,-.22,''],[[8,5],[9,16],'SCL',8,-.05,'SCL'],[[9,16],[4,16],'SCL',8,-.36,''],
+ [[2,7],[15,16],'DCF',8,.1,'DCF77 T'],[[8,8],[17,12],'BTN',8,.1,'button']];
+const ESP_L=['5V','GND','3V3','IO4','IO3','IO2','IO1','IO0'],ESP_R=['IO5','IO6','IO7','IO8','IO9','IO10','IO20','IO21'];
+const IC_L=['1OE','1A','1Y','2OE','2A','2Y','GND'],IC_R=['VCC','4OE','4A','4Y','3OE','3A','3Y'];
+const CONN=[['J1',[[22,1,'5V'],[22,2,'GND']],'r'],['J3',[[22,4,'5V'],[22,5,'GND']],'r'],['J2',[[22,7,'DATA'],[22,8,'GND'],[22,9,'5V']],'r'],
+ ['J5',[[2,16,'VCC'],[3,16,'GND'],[4,16,'SCL'],[5,16,'SDA']],'d'],['J6',[[7,16,'VCC'],[8,16,'GND'],[9,16,'SCL'],[10,16,'SDA']],'d'],
+ ['J4',[[13,16,'VDD'],[14,16,'G'],[15,16,'T'],[16,16,'P']],'d']];
+
+const svg=document.getElementById('board');
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function draw(){
+ const back=st.view==='back',X=c=>(back?23-c:c)*U+OX,Y=r=>r*U+OY,R=x=>x.toFixed(1);
+ const side=s=>back?({r:'l',l:'r'}[s]||s):s;
+ const txt=(x,y,t,a,sz,fill,w)=>`<text x="${R(x)}" y="${R(y)}" text-anchor="${a}" dominant-baseline="middle" font-size="${sz}" font-weight="${w||600}" fill="${fill}">${esc(t)}</text>`;
+ const label=(c,r,t,s,fill,sz)=>{s=side(s);const x=X(c),y=Y(r);const o={r:[.42*U,0,'start'],l:[-.42*U,0,'end'],d:[0,.95*U,'middle'],u:[0,-.6*U,'middle']}[s];return txt(x+o[0],y+o[1],t,o[2],sz||10,fill||'#1d1b18')};
+ const pad=(c,r)=>`<circle cx="${R(X(c))}" cy="${R(Y(r))}" r="${.26*U}" fill="#d9d9d9" stroke="#555" stroke-width="1"/>`;
+ let s='';
+ // board, holes, mounting holes, numbers
+ const bx=Math.min(X(-2.28),X(25.28));
+ s+=`<rect x="${R(bx)}" y="${R(Y(-1.34))}" width="${R(27.56*U)}" height="${R(19.68*U)}" rx="${.5*U}" fill="${back?'#b8925a':'#c8a46a'}" stroke="#8a6d3b" stroke-width="2"/>`;
+ for(const [c,r] of [[-1.49,-.16],[24.49,-.16],[-1.49,17.16],[24.49,17.16]])s+=`<circle cx="${R(X(c))}" cy="${R(Y(r))}" r="${.45*U}" fill="var(--bg)" stroke="#8a6d3b" stroke-width="2"/>`;
+ for(let c=0;c<24;c++)for(let r=0;r<18;r++)s+=`<circle cx="${R(X(c))}" cy="${R(Y(r))}" r="${.17*U}" fill="${back?'#d9b97f':'#e9d3a4'}" stroke="#a8874f" stroke-width=".7"/>`;
+ for(let c=0;c<24;c++)if(c%2==0||c==23)s+=txt(X(c),Y(-2.1),c+1,'middle',11,'var(--soft)',400);
+ for(let r=0;r<18;r++)if(r%2==0||r==17)s+=txt(Math.min(X(-2.28),X(25.28))-.45*U,Y(r),r+1,'end',11,'var(--soft)',400);
+ // wiring (solder side) as one layer
+ let wires='';
+ for(const [a,b,net,step,heavy] of BUS)wires+=`<g data-s="${step}"><line x1="${R(X(a[0]))}" y1="${R(Y(a[1]))}" x2="${R(X(b[0]))}" y2="${R(Y(b[1]))}" stroke="${NET[net]}" stroke-width="${heavy?.5*U:.3*U}" stroke-linecap="round"/></g>`;
+ const busLbl=[[[6,0],'5 V','5V',5],[[6,17],'GND','GND',5],[[6,15],'3.3 V','3V3',5]];
+ for(const [p,t,net,step] of busLbl)wires+=`<g data-s="${step}">${txt(X(p[0]),Y(p[1])-.48*U,t,'middle',11,NET[net]==='#1b1b1b'?'#1b1b1b':NET[net],800)}</g>`;
+ for(const [a,b,net,step,bend,lab] of JMP){
+  const x0=X(a[0]),y0=Y(a[1]),x1=X(b[0]),y1=Y(b[1]),bd=back?-bend:bend,cx=(x0+x1)/2-(y1-y0)*bd,cy=(y0+y1)/2+(x1-x0)*bd;
+  wires+=`<g data-s="${step}"><path d="M${R(x0)} ${R(y0)}Q${R(cx)} ${R(cy)} ${R(x1)} ${R(y1)}" fill="none" stroke="${NET[net]}" stroke-width="${.11*U}" stroke-linecap="round"/>`+
+   `<circle cx="${R(x0)}" cy="${R(y0)}" r="${.18*U}" fill="${NET[net]}" stroke="#fff" stroke-width="1"/><circle cx="${R(x1)}" cy="${R(y1)}" r="${.18*U}" fill="${NET[net]}" stroke="#fff" stroke-width="1"/>`+
+   (lab?txt((x0+x1)/2*.5+cx*.5,(y0+y1)/2*.5+cy*.5-.35*U,lab,'middle',11,NET[net],800):'')+`</g>`;
+ }
+ // parts
+ const op=back?.3:.92;let parts='';
+ const box=(c0,r0,c1,r1,fill,step,inner)=>{const x0=Math.min(X(c0),X(c1)),x1=Math.max(X(c0),X(c1));return`<g data-s="${step}"><rect x="${R(x0)}" y="${R(Y(r0))}" width="${R(x1-x0)}" height="${R(Y(r1)-Y(r0))}" rx="${.25*U}" fill="${fill}" fill-opacity="${op}" stroke="#222" stroke-width="1.5"/>${inner||''}</g>`};
+ const ex=(X(1.45)+X(8.55))/2;
+ parts+=box(1.45,.6,8.55,11,'#2b2b2b',3,`<rect x="${R(ex-1.4*U)}" y="${R(Y(-.15))}" width="${R(2.8*U)}" height="${R(1.2*U)}" fill="#b0b0b0" fill-opacity="${op}" stroke="#555"/>`+
+   txt(ex,Y(.45),'USB-C','middle',10,'#222')+txt(ex,Y(6.4),'ESP32-C3','middle',15,back?'#2b2b2b':'#fff',800)+txt(ex,Y(7.2),'SuperMini','middle',11,back?'#2b2b2b':'#ddd',400)+
+   ESP_L.map((t,i)=>pad(2,3+i)+label(2,3+i,t,'r',back?'#1d1b18':'#fff',10)).join('')+ESP_R.map((t,i)=>pad(8,3+i)+label(8,3+i,t,'l',back?'#1d1b18':'#fff',10)).join(''));
+ const ix=(X(12.35)+X(14.65))/2;
+ parts+=box(12.35,3.5,14.65,10.5,'#262626',2,`<path d="M${R(ix-.4*U)} ${R(Y(3.5))}a${.4*U} ${.4*U} 0 0 0 ${.8*U} 0" fill="#c8a46a" stroke="#222"/>`+
+   txt(ix,Y(7),'74AHCT','middle',11,back?'#262626':'#fff',800)+txt(ix,Y(7.6),'125','middle',11,back?'#262626':'#fff',800)+
+   IC_L.map((t,i)=>pad(12,4+i)+label(12,4+i,`${i+1} ${t}`,'l','#1d1b18',9)).join('')+IC_R.map((t,i)=>pad(15,4+i)+label(15,4+i,`${t} ${14-i}`,'r','#1d1b18',9)).join(''));
+ parts+=`<g data-s="2"><rect x="${R(Math.min(X(17.4),X(19.6)))}" y="${R(Y(6.75))}" width="${R(2.2*U)}" height="${R(.5*U)}" fill="#d9c27a" fill-opacity="${op}" stroke="#7a6420"/>${pad(17,7)+pad(20,7)}${txt((X(17)+X(20))/2,Y(6.2),'R1 330 Ω','middle',10,'#1d1b18')}</g>`;
+ parts+=box(16.6,11.6,19.4,14.4,'#444',2,[[17,12],[19,12],[17,14],[19,14]].map(([c,r])=>pad(c,r)).join('')+txt(X(18),Y(13),'SW1','middle',12,back?'#333':'#fff',800));
+ parts+=`<g data-s="4"><circle cx="${R(X(19))}" cy="${R(Y(2))}" r="${1.15*U}" fill="#24396b" fill-opacity="${op}" stroke="#111" stroke-width="1.5"/>${pad(19,1)+pad(19,3)}${label(19,1,'+','l','#1d1b18',13)}${label(19,3,'−','l','#1d1b18',13)}${txt(X(19),Y(2),'C1','middle',11,back?'#24396b':'#fff',800)}</g>`;
+ for(const [name,pins,sd] of CONN){
+  const cs=pins.map(p=>p[0]),rs=pins.map(p=>p[1]),x0=Math.min(...cs.map(X)),x1=Math.max(...cs.map(X));
+  let g=`<rect x="${R(x0-.45*U)}" y="${R(Y(Math.min(...rs))-.45*U)}" width="${R(x1-x0+.9*U)}" height="${R(Y(Math.max(...rs))-Y(Math.min(...rs))+.9*U)}" fill="#f3efe6" fill-opacity="${back?.25:.85}" stroke="#333" stroke-width="1.5"/>`;
+  g+=pins.map(([c,r,t])=>pad(c,r)+label(c,r,t,sd,'#1d1b18',9)).join('');
+  const nx=sd==='r'?X(22)+(back?-1.6:1.6)*U:(x0+x1)/2,ny=sd==='r'?Y((Math.min(...rs)+Math.max(...rs))/2):Y(16)+1.85*U;
+  g+=txt(nx,ny,name,sd==='r'?(back?'end':'start'):'middle',14,'var(--ink)',800);
+  parts+=`<g data-s="4">${g}</g>`;
+ }
+ // on the solder side the wiring is drawn over the parts; their labels go on top again
+ s+=back?parts+wires+parts.replace(/<(rect|circle|path)[^>]*\/>/g,''):`<g opacity=".45">${wires}</g>`+parts;
+ svg.innerHTML=s;
+ // step highlighting
+ for(const g of svg.querySelectorAll('[data-s]')){const n=+g.dataset.s;g.style.opacity=st.cur===1||n===st.cur?1:n<st.cur?.9:.14}
+}
+
+const items=[...document.querySelectorAll('#steps>li')],N=items.length;
+function show(n,scroll){
+ st.cur=Math.max(1,Math.min(N,n));
+ const li=items[st.cur-1];st.view=li.dataset.view||st.view;
+ items.forEach((e,i)=>e.classList.toggle('cur',i===st.cur-1));
+ document.getElementById('now').textContent=`Step ${st.cur} of ${N}: ${li.querySelector('h3').lastChild.textContent}`;
+ setView(st.view);
+ if(scroll&&window.matchMedia('(min-width:901px)').matches)li.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ save();
+}
+function setView(v){
+ st.view=v;
+ document.getElementById('v-front').setAttribute('aria-pressed',v==='front');
+ document.getElementById('v-back').setAttribute('aria-pressed',v==='back');
+ document.getElementById('viewnote').textContent=v==='back'?'Solder side: mirrored, as you see the board turned over. Bare lines are tinned wire; thin curves are insulated wire.':'Component side. The wiring underneath shows through, pale.';
+ draw();save();
+}
+items.forEach((li,i)=>{
+ const cb=li.querySelector('input[type=checkbox]');
+ cb.checked=st.done.includes(i+1);li.classList.toggle('done',cb.checked);
+ cb.addEventListener('change',()=>{st.done=st.done.filter(x=>x!==i+1);if(cb.checked)st.done.push(i+1);li.classList.toggle('done',cb.checked);save()});
+ li.addEventListener('click',e=>{if(e.target.closest('input,button,a,label,pre'))return;show(i+1,false)});
+ li.addEventListener('keydown',e=>{if(e.target===li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(i+1,false)}});
+});
+document.getElementById('prev').addEventListener('click',()=>show(st.cur-1,true));
+document.getElementById('next').addEventListener('click',()=>show(st.cur+1,true));
+document.getElementById('v-front').addEventListener('click',()=>setView('front'));
+document.getElementById('v-back').addEventListener('click',()=>setView('back'));
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight')show(st.cur+1,true);if(e.key==='ArrowLeft')show(st.cur-1,true)});
+for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)});
+const view0=st.view;show(st.cur,false);if(view0!==st.view)setView(view0);
+}
+</script>
+</body>
+</html>
