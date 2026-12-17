@@ -12,7 +12,7 @@ constexpr int PIN_DCF_INJECT = 4;   // test build only: synthetic DCF77 out
 constexpr const char* AP_SSID = "Wordclock";
 constexpr const char* MDNS_HOST = "wordclock";
 constexpr const char* REPO_LATEST =
-    "https://github.com/Brankly-GH/swabian-word-clock/releases/latest/download/";
+    "https://github.com/branklyvideo/swabian-word-clock/releases/latest/download/";
 
 // Transmit power of both WiFis. Many SuperMini boards only work reliably at 8.5 dBm;
 // raise it (WIFI_POWER_11dBm .. WIFI_POWER_19_5dBm) if the range test calls for it.

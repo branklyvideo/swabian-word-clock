@@ -37,7 +37,7 @@ a lost sync.
 - An app, a cloud service, Home Assistant, MQTT, voice assistants.
 - Reaching the clock from outside her home network. Updates come only through GitHub.
 - Signed firmware. Updates are trusted through HTTPS to GitHub and the security of the
-  Brankly-GH account (keep 2FA on).
+  branklyvideo account (keep 2FA on).
 - Night-off hours. The clock never switches its face off.
 - A German setup page. The page is English; the README overview is English and German.
 
@@ -65,7 +65,7 @@ a lost sync.
   `esp32:esp32:nologo_esp32c3_super_mini`, built with **arduino-cli** so it runs from the
   command line and in GitHub Actions; the sketch also opens in the Arduino IDE 2.
   PlatformIO was considered and dropped: it needs a community fork for core 3.x.
-- **Public repo:** https://github.com/Brankly-GH/swabian-word-clock. No secrets, personal
+- **Public repo:** https://github.com/branklyvideo/swabian-word-clock. No secrets, personal
   details or dates in committed files.
 - **DCF77 can't be received in the US.** The decoder is tested with recorded/synthetic
   signals; real reception is checked in Germany.
@@ -236,7 +236,7 @@ English, one page, works on a phone. A sketch:
   arduino-cli, and publish a release with `firmware.bin` and `version.txt`.
 - **Daily check** (if "install automatically" is on, which is the default, and home WiFi is
   connected): once a day at a random minute between 13:00 and 17:00 local, fetch
-  `https://github.com/Brankly-GH/swabian-word-clock/releases/latest/download/version.txt`
+  `https://github.com/branklyvideo/swabian-word-clock/releases/latest/download/version.txt`
   (follows GitHub's redirect; HTTPS checked with the core's certificate bundle). If it's
   newer than the running version and not on the "bad version" list, download
   `firmware.bin` from the same path into the other app slot and restart.
