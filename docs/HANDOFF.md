@@ -18,6 +18,7 @@
 ## Firmware (written 2026-12-16)
 
 - **Build:** `.venv/Scripts/python firmware/tools/fw.py compile` (arduino-cli in `.tools/arduino-cli/`, core 3.3.8, Adafruit NeoPixel 1.15.5). The app is ~1.3 MB, which is why the flash layout is `min_spiffs` (two 1.9 MB slots, `firmware/wordclock/partitions.csv`).
+- **CI:** GitHub Actions (`.github/workflows/firmware.yml`) runs the firmware, phrase, layout and LED tests and compiles the firmware on every push; a `v*` tag publishes a release. The geometry tests need the Windows font Bahnschrift, so they run on the PC only. `requirements.txt` is pinned (manifold3d 4.0 broke the generator).
 - **Tests:** `.venv/Scripts/python -m pytest -q` also compiles and runs the C++ tests of `firmware/wordclock/src/core/` with the `ziglang` pip package (the PC has no other C++ compiler).
 - **Layout:** `src/core/` pure logic (tested), `src/hw/` drivers and network, `src/app/app.cpp` wiring, `src/app/page_html.h` the setup page. Generated tables: `python -m clock firmware`.
 - **Placeholders to tune on the clock** (bench checklist section 7): `tuning::POWER`, `WARMEST`, `COOLEST`, `ROSE` in `src/core/tuning.h`; `darkestPct` in `src/core/settings.h`; `WIFI_TX_POWER` in `src/app/config.h` (starts at 8.5 dBm).
