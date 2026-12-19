@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Word clock perfboard</title>
-<meta name="claude:search" content="A step-by-step bench guide for soldering the control board of a word clock on a 7 x 5 cm perfboard: an ESP32-C3 SuperMini, a 74AHCT125 level shifter, a button, a capacitor and six plugs. A large drawing of the board highlights the parts and wires of each step and flips to a mirrored solder-side view. Includes the parts list, multimeter checks, the first power-up and flashing the firmware, like an electronics kit manual. Printed, it becomes a bench sheet with both board views.">
+<meta name="claude:search" content="A step-by-step bench guide for soldering the control board of a word clock on a 7 x 5 cm perfboard: an ESP32-C3 SuperMini, a 74AHCT125 level shifter, a button, a capacitor and six plugs. A large drawing of the board highlights the parts and wires of each step and flips to a mirrored solder-side view. Includes the parts list, wiring diagrams for every terminal, multimeter checks, the first power-up and flashing the firmware, like an electronics kit manual. Printed, it becomes a bench sheet with both board views.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -55,12 +55,20 @@ a{color:var(--acc)}
 @media(max-width:600px){table{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){ol.steps>li{transition:box-shadow .15s}}
 .printfig{display:none}
+.conns .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+.conn{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.conn h3 span{color:var(--soft);font-weight:400}
+.conn ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.conn li{margin:2px 0}
+.conn svg{margin:4px 0 2px}
 @media print{
  @page{size:letter;margin:11mm}
  :root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#444;--line:#999;--card:#f2f0ec}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body{font-size:9.5pt;line-height:1.35;display:flex;flex-direction:column}
- header{order:1}.parts{order:2}.mainband{order:3}
+ header{order:1}.parts{order:2}.mainband{order:3}.conns{order:4}
+ .conns{break-before:page}.conns .cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm}
+ .conn{padding:2.5mm 3.5mm;break-inside:avoid}.conn ul{font-size:9pt}
  .band{padding:3mm 0}
  h1{font-size:20pt}h2{font-size:13pt;margin-bottom:2mm}h3{font-size:11pt}
  .lead{font-size:9.5pt}
@@ -227,6 +235,25 @@ a{color:var(--acc)}
   </ol>
 </div></section>
 
+<section class="band conns"><div class="wrap">
+  <h2>Connections</h2>
+  <p class="lead">What each terminal connects to. The terminal's pins are in the order they sit on the board, seen from the component side: top to bottom for J1, J3 and J2, left to right for J5, J6 and J4. Each part's own pins are in the order printed on it, so some wires cross. Suggested colours: red 5 V, orange 3.3 V, black GND, green LED data.</p>
+  <div class="cgrid">
+    <div class="conn"><h3>J1 · power in <span>0.5 mm²</span></h3><svg data-conn="J1"></svg>
+      <ul><li>5V ← VBUS of both USB-C boards, each through its own 1N5822 (stripe towards J1)</li><li>GND ← GND of both boards</li></ul></div>
+    <div class="conn"><h3>J3 · power runners <span>0.5 mm², AWG 18</span></h3><svg data-conn="J3"></svg>
+      <ul><li>5V → the left runner</li><li>GND → the right runner</li></ul></div>
+    <div class="conn"><h3>J2 · LED data <span>to row 1, left end</span></h3><svg data-conn="J2"></svg>
+      <ul><li>DATA → row 1's DIN</li><li>GND → row 1's extra GND lead</li><li>5V stays unused: tape its end. The runners feed every row.</li></ul></div>
+    <div class="conn"><h3>J5 · light sensor <span>BH1750, GY-302</span></h3><svg data-conn="J5"></svg>
+      <ul><li>VCC (3.3 V), GND, SCL, SDA to the same names on the module</li><li>The module's ADDR stays free (address 0x23).</li></ul></div>
+    <div class="conn"><h3>J6 · clock module <span>DS3231, ZS-042</span></h3><svg data-conn="J6"></svg>
+      <ul><li>VCC (3.3 V), GND, SCL, SDA to the same names on the module</li><li>Its 6-pin side reads 32K, SQW, SCL, SDA, VCC, GND: the wires cross. 32K and SQW stay free.</li></ul></div>
+    <div class="conn"><h3>J4 · DCF77 receiver <span>DCF-1060N-03A</span></h3><svg data-conn="J4"></svg>
+      <ul><li>VDD, G, T, P to the same names on the module. 3.3 V only.</li><li>P is GND on the board, so the receiver is always on. Twist T and G together.</li></ul></div>
+  </div>
+</div></section>
+
 <section class="band parts"><div class="wrap">
   <h2>Parts</h2>
   <div class="scroll"><table>
@@ -373,6 +400,29 @@ document.getElementById('v-back').addEventListener('click',()=>setView('back'));
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight')show(st.cur+1,true);if(e.key==='ArrowLeft')show(st.cur-1,true)});
 for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)});
 for(const [id,v] of [['pf-front','front'],['pf-back','back']]){const e=document.getElementById(id);e.setAttribute('viewBox',`0 0 ${W} ${H}`);draw(e,v,0)}
+// connection diagrams: terminal pins on the left, the part's own pins on the right
+const WC={'5V':'#d7263d','3V3':'#f08a00',GND:'#111',DATA:'#1e9e3a',SCL:'#c9a400',SDA:'#1f5fbf',T:'#8e44ad',P:'#111',NONE:'#9a9a9a'};
+const TERM={
+ J1:{t:['5V','GND'],part:'2 × USB-C board',p:['VBUS','GND'],w:[[0,0,'5V',1],[1,1,'GND']]},
+ J3:{t:['5V','GND'],part:'power runners',p:['left runner','right runner'],w:[[0,0,'5V'],[1,1,'GND']]},
+ J2:{t:['DATA','GND','5V'],part:'LED row 1, left end',p:['DIN','GND lead','(unused)'],w:[[0,0,'DATA'],[1,1,'GND'],[2,2,'NONE']]},
+ J5:{t:['VCC','GND','SCL','SDA'],part:'BH1750 (GY-302)',p:['VCC','GND','SCL','SDA','ADDR'],w:[[0,0,'3V3'],[1,1,'GND'],[2,2,'SCL'],[3,3,'SDA']]},
+ J6:{t:['VCC','GND','SCL','SDA'],part:'DS3231 (ZS-042)',p:['32K','SQW','SCL','SDA','VCC','GND'],w:[[0,4,'3V3'],[1,5,'GND'],[2,2,'SCL'],[3,3,'SDA']]},
+ J4:{t:['VDD','G','T','P'],part:'DCF77 receiver',p:['VDD','G','T','P'],w:[[0,0,'3V3'],[1,1,'GND'],[2,2,'T'],[3,3,'P']]}};
+for(const el of document.querySelectorAll('svg[data-conn]')){
+ const c=TERM[el.dataset.conn],n=Math.max(c.t.length,c.p.length),rowH=20,H=34+n*rowH,W=320,ty=i=>30+i*rowH+(n-c.t.length)*rowH/2,py=i=>30+i*rowH+(n-c.p.length)*rowH/2;
+ let s=`<rect x="40" y="${ty(0)-11}" width="48" height="${c.t.length*rowH+2}" rx="4" fill="#2f7d5a" stroke="#1d4f39"/>`;
+ s+=`<text x="64" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${el.dataset.conn}</text>`;
+ c.t.forEach((t,i)=>{s+=`<circle cx="52" cy="${ty(i)}" r="6" fill="#cfd3d6" stroke="#555"/><path d="M48 ${ty(i)}h8" stroke="#555" stroke-width="1.5"/><text x="34" y="${ty(i)}" text-anchor="end" dominant-baseline="middle" font-size="12" font-weight="700" fill="var(--ink)">${t}</text>`});
+ s+=`<rect x="214" y="${py(0)-11}" width="16" height="${c.p.length*rowH+2}" rx="3" fill="#1f3b7a" stroke="#122450"/><text x="222" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${c.part}</text>`;
+ c.p.forEach((p,i)=>{s+=`<circle cx="222" cy="${py(i)}" r="3.5" fill="#e8c26a" stroke="#7a5d1a"/><text x="236" y="${py(i)}" dominant-baseline="middle" font-size="12" font-weight="600" fill="var(--ink)">${p}</text>`});
+ for(const [a,b,net,diode] of c.w){
+  const x0=88,y0=ty(a),x1=218,y1=py(b),col=WC[net];
+  s+=`<path d="M${x0} ${y0}C${x0+50} ${y0} ${x1-50} ${y1} ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${net==='NONE'?2:3}"${net==='NONE'?' stroke-dasharray="4 3"':''} stroke-linecap="round"/>`;
+  if(diode){const mx=(x0+x1)/2,my=(y0+y1)/2;s+=`<path d="M${mx+6} ${my-6}v12l-12 -6z" fill="#333"/><path d="M${mx-7} ${my-6}v12" stroke="#d0d0d0" stroke-width="2.5"/><text x="${mx}" y="${my+15}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">1N5822</text>`}
+ }
+ el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=s;
+}
 const view0=st.view;show(st.cur,false);if(view0!==st.view)setView(view0);
 }
 </script>
