@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word clock cover</title>
+<meta name="claude:search" content="A step-by-step bench guide for the back cover of a 35 cm word clock: the second USB-C board on its ledge, diodes, the perfboard on its posts, the clock module, the cables to the LED plate, the password label, closing the cover, and hanging it on two keyholes or standing it on a foot. A drawing of the cover highlights each step and flips between inside and outside. Prints as a bench sheet, like an electronics kit manual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#eceae6);--soft:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e2e0dc,#2a2d33);--card:light-dark(#f6f4f0,#1a1d21);--acc:#0f7f8c;--acc-ink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h3{font-size:18px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 10px}
+.lead{max-width:70ch;color:var(--soft);margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.boardcol{position:sticky;top:12px}
+@media(max-width:900px){.boardcol{position:static}}
+.boardbox{background:var(--card);border-radius:14px;padding:12px}
+svg{display:block;width:100%;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button:focus-visible,input:focus-visible,li:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.now{flex:1 1 180px;font-weight:600}
+.viewnote{font-size:14px;color:var(--soft);margin:8px 2px 0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps>li{border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;cursor:pointer;background:var(--bg)}
+ol.steps>li.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+ol.steps>li.done h3{color:var(--soft)}
+li h3 b{color:var(--acc);margin-right:6px}
+li ul{margin:4px 0 8px;padding-left:20px}
+li ul li{margin:2px 0}
+.done-row{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft);margin-top:4px}
+.done-row input{width:22px;height:22px;accent-color:var(--acc)}
+.warn{font-weight:600}
+a{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){ol.steps>li{transition:box-shadow .15s}}
+.printfig{display:none}
+@media print{
+ @page{size:letter;margin:11mm}
+ :root{color-scheme:light;--bg:#fff;--ink:#111;--soft:#444;--line:#999;--card:#f2f0ec}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font-size:9.5pt;line-height:1.35}
+ .band{padding:3mm 0}
+ h1{font-size:20pt}h3{font-size:11pt}.lead{font-size:9.5pt}
+ .boardcol,.bar,.viewnote,.screen{display:none}
+ .main{display:block}
+ ol.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3mm}
+ ol.steps>li,ol.steps>li.cur{border:1px solid #999;box-shadow:none;padding:3mm 4mm;break-inside:avoid}
+ .printfig{display:block;grid-column:1/-1;border:0!important;padding:0!important;break-inside:avoid}
+ .printfig svg{max-width:150mm;margin:0 auto}
+ a{color:#111}a::after{content:" (" attr(href) ")";font-size:8.5pt;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Word clock cover</h1>
+  <p class="lead">The printed back cover: the second USB-C board, the perfboard, the clock module, the cables to the LED plate, closing up, and hanging or standing. <span class="screen">Tap a step to light up its part of the cover.</span> The inside view looks at the cover from inside the bay, with the clock's top at the top and left and right as on the clock's face; the outside view is mirrored.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <div class="boardcol">
+    <div class="boardbox">
+      <svg id="cover" role="img" aria-label="Back cover drawing"></svg>
+      <div class="bar">
+        <button id="prev" aria-label="Previous step">‹ Prev</button>
+        <span class="now" id="now"></span>
+        <button id="next" aria-label="Next step">Next ›</button>
+      </div>
+      <div class="bar">
+        <button id="v-front" aria-pressed="true">Inside</button>
+        <button id="v-back" aria-pressed="false">Outside</button>
+      </div>
+      <p class="viewnote" id="viewnote"></p>
+    </div>
+  </div>
+
+  <ol class="steps" id="steps">
+    <li class="printfig" aria-hidden="true"><h3>Inside, seen from the bay</h3><svg id="pf-front"></svg></li>
+    <li id="st-1" data-view="front" tabindex="0">
+      <h3><b>1</b>Print and check</h3>
+      <ul>
+        <li>Print <code>cover.3mf</code>, <code>spacers.3mf</code> (6 spacers) and <code>foot.3mf</code>.</li>
+        <li>The cover lies flat on the rear edge of the case walls, with the keyholes at the top.</li>
+        <li>An M2 screw bites in a perfboard post; an M3 × 12 goes into a foot boss from outside.</li>
+        <li>The USB-C board's socket meets the opening above the ledge.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-1"> Done</label>
+    </li>
+    <li id="st-2" data-view="front" tabindex="0">
+      <h3><b>2</b>Diodes on both USB-C boards</h3>
+      <ul>
+        <li>Each board feeds the 5 V line through its own 1N5822, so both sockets can be plugged in at once: the board's VBUS to the diode's anode, the cathode (striped end) to the red lead for J1. Heat-shrink over the diode. GND goes straight.</li>
+        <li>Each board needs 5.1 kΩ resistors on CC1 and CC2, or a USB-C charger stays off. Most power boards have them; check yours.</li>
+        <li>Black tape over each board's power LED.</li>
+        <li>Leads of 0.5 mm²: they carry up to 2.5 A.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-2"> Done</label>
+    </li>
+    <li id="st-3" data-view="front" tabindex="0">
+      <h3><b>3</b>Back USB-C board onto the ledge</h3>
+      <ul>
+        <li>From inside, socket into the opening, board lying flat on top of the ledge.</li>
+        <li>Two M3 × 8 down through the board and the ledge, nuts underneath.</li>
+        <li>This socket is for standing the clock; the bottom one, on the LED plate, for hanging.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-3"> Done</label>
+    </li>
+    <li id="st-4" data-view="front" tabindex="0">
+      <h3><b>4</b>Perfboard onto its posts</h3>
+      <ul>
+        <li>Solder side down on the four posts, oriented as on the drawing: the SuperMini's USB towards the top of the clock, the plugs J1, J3 and J2 at the right edge.</li>
+        <li>Four M2 × 6 self-tapping screws, snug.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-4"> Done</label>
+    </li>
+    <li id="st-5" data-view="front" tabindex="0">
+      <h3><b>5</b>Clock module on foam tape</h3>
+      <ul>
+        <li>The DS3231 on a pad of foam tape next to the perfboard; the drawing suggests the free space just above it. Battery side up, so the CR2032 can be changed.</li>
+        <li>Its short cable into J6.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-5"> Done</label>
+    </li>
+    <li id="st-6" data-view="front" tabindex="0">
+      <h3><b>6</b>Power into J1</h3>
+      <ul>
+        <li>One 2-pin plug for J1 takes both boards: both 5 V leads (after their diodes) into its 5 V, both GND leads into its GND. Two wires per contact, or join each pair first with a short splice.</li>
+        <li>The bottom board's leads come over from the LED plate's bottom edge: give them about 20 cm of slack so the cover can lie beside the clock.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-6"> Done</label>
+    </li>
+    <li id="st-7" data-view="front" tabindex="0">
+      <h3><b>7</b>Cables to the LED plate</h3>
+      <ul>
+        <li>J3: the two runners from the bottom wire holes, 5 V from the left, GND from the right.</li>
+        <li>J2: data and GND from the wire hole beside row 1 on the left.</li>
+        <li>J4: the DCF77 in the top margin. Keep this cable away from the SuperMini and the power wires, T and G twisted together.</li>
+        <li>J5: the BH1750 behind the hole in the top wall, near the right.</li>
+        <li>Each with about 20 cm of slack, gathered with a few dabs of hot glue on the back of the plate. Nothing may press on the DCF77 coil.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-7"> Done</label>
+    </li>
+    <li class="printfig" aria-hidden="true"><h3>Outside, the side that faces the wall</h3><svg id="pf-back"></svg></li>
+    <li id="st-8" data-view="back" tabindex="0">
+      <h3><b>8</b>Label</h3>
+      <ul>
+        <li>The setup WiFi password on a label on the outside. It's on the serial monitor at every start, and under "show" on the setup page.</li>
+        <li>Add an arrow and "TOP": the cover fits both ways round, but the keyholes must be at the top.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-8"> Done</label>
+    </li>
+    <li id="st-9" data-view="back" tabindex="0">
+      <h3><b>9</b>Close the cover</h3>
+      <ul>
+        <li>Lay the cover beside the clock, plug in all six plugs, then swing it onto the walls with the keyholes at the top.</li>
+        <li>Check that no wire is pinched between the cover and the walls.</li>
+        <li>Six countersunk M3 × 8 from outside into the spacers, heads flush. Snug, not tight.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-9"> Done</label>
+    </li>
+    <li id="st-10" data-view="back" tabindex="0">
+      <h3><b>10</b>Hang or stand</h3>
+      <ul>
+        <li><b>Hanging:</b> two wall screws 120 mm apart and level, sticking out about 7 mm; shank 4.2 mm or thinner, head 7.5 mm or smaller. Heads into the round part of the keyholes, then let the clock slide down. Power into the bottom socket. Leave the foot off.</li>
+        <li><b>Standing:</b> the foot onto the two bosses, two M3 × 12 from outside. The clock leans back 15° and needs about 15 cm of shelf depth. Power into the back socket.</li>
+      </ul>
+      <label class="done-row"><input type="checkbox" id="done-10"> Done</label>
+    </li>
+  </ol>
+</div></section>
+
+<script>
+{
+const D=/*DATA*/{"outer":350.0,"spacers":[[60.0,12.5],[290.0,12.5],[60.0,337.5],[290.0,337.5],[62.5,175.0],[287.5,175.0]],"keyholes":[[115.0,19.5],[235.0,19.5]],"key":[8.0,4.5,9.0],"usb":[175.0,295.0,13.0,7.0],"ledge":[163.0,298.2,187.0,301.2],"ledge_holes":[167.0,183.0],"bosses":[[163.0,330.0],[187.0,330.0]],"boss_d":9.0,"perf":[[202.0,243.0],[268.0,243.0],[202.0,287.0],[268.0,287.0]],"post_d":6.0,"row1_hole":[7.75,46.0],"runner_holes":[[7.75,321.0],[342.25,321.0]],"dcf":[128.0,218.0,14.0],"bh1750_x":260.0,"bottom_usb":[175.0,342.0],"plate_usb_holes":[[167.0,342.0],[183.0,342.0]]}/*END*/;
+const C={PWR:'#d7263d',RUN:'#7a1f2b',DATA:'#1e9e3a',DCF:'#a87400',BH:'#1f5fbf',RTC:'#2b9ccf',ACC:'#0f7f8c'};
+const svg=document.getElementById('cover');
+let st={cur:1,view:'front',done:[]};
+try{const s=JSON.parse(localStorage.getItem('wc-cover-v1')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const hd=window.claude?.hot?.data;if(hd&&hd.cur)st=Object.assign(st,hd);
+const save=()=>{try{localStorage.setItem('wc-cover-v1',JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>st);
+const VB='-12 -16 374 384';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OVERVIEW=[1];
+// perfboard hole grid (24 x 18, 2.54 mm) centred on the 70 x 50 board
+const PB=[D.perf[0][0]-2,D.perf[0][1]-3],PX=c=>PB[0]+5.79+2.54*c,PY=r=>PB[1]+3.41+2.54*r;
+
+function draw(el=svg,view=st.view,cur=st.cur){
+ const back=view==='back',X=x=>back?D.outer-x:x,f=n=>(+n).toFixed(2);
+ const T=(x,y,t,a,sz,fill,w)=>`<text x="${f(X(x))}" y="${f(y)}" text-anchor="${back?{start:'end',end:'start'}[a]||a:a}" dominant-baseline="middle" font-size="${sz}" font-weight="${w||700}" fill="${fill}" stroke="#f7f4ec" stroke-width="1.6" paint-order="stroke">${esc(t)}</text>`;
+ const circ=(x,y,r,fill,stroke,sw,dash)=>`<circle cx="${f(X(x))}" cy="${f(y)}" r="${r}" fill="${fill}" stroke="${stroke||'none'}" stroke-width="${sw||.6}"${dash?' stroke-dasharray="2 1.5"':''}/>`;
+ const rect=(x0,y0,x1,y1,fill,stroke,dash,rx)=>`<rect x="${f(Math.min(X(x0),X(x1)))}" y="${f(y0)}" width="${f(Math.abs(x1-x0))}" height="${f(y1-y0)}" rx="${rx||0}" fill="${fill}" stroke="${stroke||'none'}" stroke-width=".7"${dash?' stroke-dasharray="2.5 1.8"':''}/>`;
+ const cable=(a,b,col,bend)=>{const [x0,y0]=a,[x1,y1]=b,cx=(x0+x1)/2-(y1-y0)*bend,cy=(y0+y1)/2+(x1-x0)*bend;return`<path d="M${f(X(x0))} ${f(y0)}Q${f(X(cx))} ${f(cy)} ${f(X(x1))} ${f(y1)}" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="4 2" stroke-linecap="round"/>`};
+ const g=(step,side,inner)=>`<g data-s="${step}" data-side="${side}">${inner}</g>`;
+ const O=D.outer;
+ let s='';
+ // the cover, the wall line, the holes
+ s+=rect(0,0,O,O,'#e9e5dc','#6b6658');
+ s+=rect(3,3,O-3,O-3,'none','#b9b2a2',true);
+ const [kd,kw,kl]=D.key;
+ for(const [x,y] of D.keyholes){
+  for(const [st2,fill] of [['#6b6658','#6b6658'],['none','#fff']]){
+   const sw=st2==='none'?0:1.4;
+   s+=circ(x,y,kd/2,fill,st2,sw)+rect(x-kw/2,y-kl,x+kw/2,y,fill,st2==='none'?'none':st2)+circ(x,y-kl,kw/2,fill,st2,sw);
+  }
+ }
+ for(const [x,y] of D.spacers)s+=(back?circ(x,y,3.15,'#d5cfc1','#6b6658'):'')+circ(x,y,1.7,'#fff','#6b6658');
+ const [ux,uy,uw,uh]=D.usb;s+=rect(ux-uw/2,uy-uh/2,ux+uw/2,uy+uh/2,'#fff','#6b6658',false,uh/2);
+ s+=T(D.outer/2,-8,back?'top of the clock (outside)':'top of the clock','middle',6.5,'var(--soft)',600);
+ // inside features
+ let ins=rect(D.ledge[0],D.ledge[1],D.ledge[2],D.ledge[3],'#b9b2a2','#6b6658');
+ for(const [x,y] of D.bosses)ins+=circ(x,y,D.boss_d/2,'#d5cfc1','#6b6658')+circ(x,y,1.3,'#fff','#6b6658');
+ for(const [x,y] of D.perf)ins+=circ(x,y,D.post_d/2,'#d5cfc1','#6b6658')+circ(x,y,.9,'#fff','#6b6658');
+ ins+=T(175,D.bosses[0][1]+9,'foot bosses','middle',5,'#6b6658');
+ ins+=T(D.ledge[2]+3,D.ledge[1]+1.5,'ledge','start',5,'#6b6658');
+ s+=g(0,'i',ins);
+ // step 2: the two boards and their diodes
+ let s2=rect(165.4,322.8,184.6,346.5,'#2f6b3a22','#2f6b3a',true)+T(175,353,'bottom board, on the LED plate','middle',5,'#2f6b3a');
+ s2+=T(150,330,'1N5822','end',5,C.PWR)+T(150,288,'1N5822','end',5,C.PWR);
+ s+=g(2,'p',s2);
+ // step 3: back board on its ledge
+ let s3=rect(D.ledge[0],D.ledge[1]-12,D.ledge[2],D.ledge[1],'#2f6b3a33','#2f6b3a')+T(175,D.ledge[1]-15.5,'back USB-C board','middle',5.5,'#2f6b3a');
+ for(const x of D.ledge_holes)s3+=circ(x,D.ledge[1]-6,1.6,'#333','#fff',.4);
+ s+=g(3,'i',s3);
+ // step 4: perfboard with its parts and plugs
+ let s4=rect(PB[0],PB[1],PB[0]+70,PB[1]+50,'#c8a46a','#8a6d3b');
+ s4+=rect(PX(1.45),PY(.6),PX(8.55),PY(11),'#2b2b2b')+rect(PX(3.6),PY(-.2),PX(6.4),PY(.9),'#b0b0b0')+T(PX(5),PY(6),'ESP32','middle',4.5,'#fff');
+ s4+=rect(PX(12.35),PY(3.5),PX(14.65),PY(10.5),'#262626')+circ(PX(19),PY(2),2.9,'#24396b');
+ const plug=(c0,r0,c1,r1,name,lx,ly,a)=>rect(PX(c0)-1.2,PY(r0)-1.2,PX(c1)+1.2,PY(r1)+1.2,'#f3efe6','#333')+T(lx,ly,name,a,4.6,'#111');
+ s4+=plug(22,1,22,2,'J1',PX(22)+3,PY(1.5),'start')+plug(22,4,22,5,'J3',PX(22)+3,PY(4.5),'start')+plug(22,7,22,9,'J2',PX(22)+3,PY(8),'start');
+ s4+=plug(2,16,5,16,'J5',PX(3.5),PY(16)+5,'middle')+plug(7,16,10,16,'J6',PX(8.5),PY(16)+5,'middle')+plug(13,16,16,16,'J4',PX(14.5),PY(16)+5,'middle');
+ s4+=T(PB[0]+35,PB[1]-4,'perfboard, USB to the top','middle',5,'#6b4f1d');
+ s+=g(4,'i',s4);
+ // step 5: DS3231 spot
+ const rtc=[PB[0]+12,PB[1]-36,PB[0]+50,PB[1]-14];
+ s+=g(5,'i',rect(rtc[0],rtc[1],rtc[2],rtc[3],'#2b9ccf22',C.RTC,true)+T((rtc[0]+rtc[2])/2,(rtc[1]+rtc[3])/2,'DS3231 on foam tape','middle',4.8,C.RTC)+cable([PX(8.5),PY(16)],[(rtc[0]+rtc[2])/2,rtc[3]],C.RTC,-.35));
+ // step 6: power cables into J1
+ const j1=[PX(22),PY(1.5)];
+ s+=g(6,'i',cable(j1,[175,D.ledge[1]-6],C.PWR,.25)+cable(j1,D.bottom_usb,C.PWR,-.15)+T(118,345,'to the bottom board','middle',5,C.PWR));
+ // step 7: cables to the plate
+ const j3=[PX(22),PY(4.5)],j2=[PX(22),PY(8)],j4=[PX(14.5),PY(16)],j5=[PX(3.5),PY(16)];
+ let s7=cable(j3,D.runner_holes[0],C.RUN,.12)+cable(j3,D.runner_holes[1],C.RUN,-.2);
+ s7+=circ(...D.runner_holes[0],3,'none',C.RUN,1.2)+circ(...D.runner_holes[1],3,'none',C.RUN,1.2)+T(14,D.runner_holes[0][1]-7,'5 V runner','start',5,C.RUN)+T(336,D.runner_holes[1][1]-7,'GND runner','end',5,C.RUN);
+ s7+=cable(j2,D.row1_hole,C.DATA,-.15)+circ(...D.row1_hole,3,'none',C.DATA,1.2)+T(14,D.row1_hole[1],'row 1: data and GND','start',5,C.DATA);
+ s7+=cable(j4,[(D.dcf[0]+D.dcf[1])/2,D.dcf[2]+6],C.DCF,.18)+rect(D.dcf[0],D.dcf[2]-5,D.dcf[1],D.dcf[2]+5,'#a8740022',C.DCF,true)+T((D.dcf[0]+D.dcf[1])/2,D.dcf[2]+11,'DCF77, on the LED plate','middle',5,C.DCF);
+ s7+=cable(j5,[D.bh1750_x,4],C.BH,-.25)+circ(D.bh1750_x,4,2.6,'none',C.BH,1.2)+T(D.bh1750_x+5,9,'BH1750 in the top wall','start',5,C.BH);
+ s+=g(7,'i',s7);
+ // step 8: label (outside)
+ s+=g(8,'o',rect(140,45,210,72,'#fff8d6','#8a7a2a',false,2)+T(175,53,'setup WiFi','middle',5.2,'#5a4e12')+T(175,63,'password label','middle',5.2,'#5a4e12')+T(175,34,'↑ TOP','middle',7,'#5a4e12',800));
+ // step 9: spacer screws (outside)
+ let s9='';
+ for(const [x,y] of D.spacers)s9+=circ(x,y,3.6,'none',C.ACC,1.3)+T(x,y+(y<175?9:-9),'M3 × 8','middle',4.8,C.ACC);
+ s+=g(9,'o',s9);
+ // step 10: wall screws, foot
+ const [k1,k2]=D.keyholes;
+ let s10=circ(k1[0],k1[1]-kl,1.9,'#333','#fff',.5)+circ(k2[0],k2[1]-kl,1.9,'#333','#fff',.5);
+ s10+=`<line x1="${f(X(k1[0]))}" y1="${f(k1[1]+9)}" x2="${f(X(k2[0]))}" y2="${f(k2[1]+9)}" stroke="${C.ACC}" stroke-width=".8"/>`+T(175,k1[1]+14,'wall screws 120 mm apart','middle',5.2,C.ACC);
+ for(const [x,y] of D.bosses)s10+=circ(x,y,3.2,'none',C.ACC,1.3);
+ s10+=T(175,D.bosses[0][1]-9,'foot: 2 × M3 × 12','middle',5,C.ACC);
+ s+=g(10,'o',s10);
+ el.setAttribute('viewBox',VB);
+ el.innerHTML=s;
+ for(const e of el.querySelectorAll('[data-s]')){
+  const n=+e.dataset.s,side=e.dataset.side,other=side==='p'?false:(side==='o')!==back,base=other?.3:1;
+  const k=n===0?1:cur===0||OVERVIEW.includes(cur)||n===cur?1:n<cur?.85:.12;
+  e.style.opacity=base*k;
+ }
+}
+
+const items=[...document.querySelectorAll('#steps>li[id^="st-"]')],N=items.length;
+function show(n,scroll){
+ st.cur=Math.max(1,Math.min(N,n));
+ const li=items[st.cur-1];st.view=li.dataset.view||st.view;
+ items.forEach((e,i)=>e.classList.toggle('cur',i===st.cur-1));
+ document.getElementById('now').textContent=`Step ${st.cur} of ${N}: ${li.querySelector('h3').lastChild.textContent}`;
+ setView(st.view);
+ if(scroll&&window.matchMedia('(min-width:901px)').matches)li.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ save();
+}
+function setView(v){
+ st.view=v;
+ document.getElementById('v-front').setAttribute('aria-pressed',v==='front');
+ document.getElementById('v-back').setAttribute('aria-pressed',v==='back');
+ document.getElementById('viewnote').textContent=v==='back'?'Outside, the side that faces the wall: mirrored. The inside shows through, pale.':'Inside, seen from the bay. Dashed lines are cables; dashed boxes are parts on the LED plate or in the case.';
+ draw();save();
+}
+items.forEach((li,i)=>{
+ const cb=li.querySelector('input[type=checkbox]');
+ cb.checked=st.done.includes(i+1);li.classList.toggle('done',cb.checked);
+ cb.addEventListener('change',()=>{st.done=st.done.filter(x=>x!==i+1);if(cb.checked)st.done.push(i+1);li.classList.toggle('done',cb.checked);save()});
+ li.addEventListener('click',e=>{if(e.target.closest('input,button,a,label'))return;show(i+1,false)});
+ li.addEventListener('keydown',e=>{if(e.target===li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(i+1,false)}});
+});
+document.getElementById('prev').addEventListener('click',()=>show(st.cur-1,true));
+document.getElementById('next').addEventListener('click',()=>show(st.cur+1,true));
+document.getElementById('v-front').addEventListener('click',()=>setView('front'));
+document.getElementById('v-back').addEventListener('click',()=>setView('back'));
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;if(e.key==='ArrowRight')show(st.cur+1,true);if(e.key==='ArrowLeft')show(st.cur-1,true)});
+for(const [id,v] of [['pf-front','front'],['pf-back','back']])draw(document.getElementById(id),v,0);
+const view0=st.view;show(st.cur,false);if(view0!==st.view)setView(view0);
+}
+</script>
+</body>
+</html>

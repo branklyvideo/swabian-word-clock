@@ -187,6 +187,9 @@ word may glow.
 
 ### Back cover, hanging and standing
 
+Step-by-step bench guide with a drawing of the cover: `docs/cover/assembly.html` (open it in a browser)
+or `docs/cover/assembly.pdf` to print. `docs/cover/cover_data.py` refreshes its drawing from the generator.
+
 - **Screws (no heat-set inserts).** Self-tapping M3 go into Ø2.6 pilot holes:
   - 9 x M3 x 10 for the LED plate, into the case posts
   - 12 x M3 x 8 **countersunk** (DIN 965) for the six spacers:
