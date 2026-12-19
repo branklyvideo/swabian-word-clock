@@ -38,6 +38,7 @@
 | https://claude.ai/artifact/SdjRo8jsweNAj4pLpxYKAZ | **3D: old vs new case**, from the real print geometry: standing/hanging, see inside, lit letters. Sources are in `docs/experiments/render3d/`. |
 | https://claude.ai/artifact/PTRoDBDJFNJEZxDM4DFZeR | **Wiring options.** The left panel is a single power line on one side; the right panel feeds both ends. **The final choice is neither exactly:** see "Power wiring" below. Source: `docs/experiments/render3d/wiring.html`. |
 | https://claude.ai/artifact/KUgqvMKUu6s7yyo4iyJReF | Measuring sheet for the USB-C board. Done. |
+| https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT | **LED plate assembly**: 11 steps (cut list, leads, data jumpers, runners and taps, corner dots, first light, seal, mounting) with a plate drawing from the generator's data. Source: `docs/ledplate/assembly.html`; `docs/ledplate/plate_data.py` refreshes its data. J2's 5 V wire stays unused there: the runners feed every row. |
 | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d | **Perfboard assembly**: 12 steps with a drawing that highlights each step and flips to the solder side. All wiring goes on the solder side (the header pins fill their holes). Source: `docs/perfboard/assembly.html`. The setup button is optional (restart and factory reset only). |
 
 ## Print status (2026-12-15)

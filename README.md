@@ -136,6 +136,10 @@ Two more holes are in the case walls (already in the STL), beside the 30 mm elec
 
 ## 4. Mounting the LED strips
 
+Step-by-step bench guide with a drawing of the plate: `docs/ledplate/assembly.html` (open it in a
+browser) or `docs/ledplate/assembly.pdf` to print. `docs/ledplate/plate_data.py` refreshes its drawing
+from the generator.
+
 Rows alternate direction (serpentine): row 0 runs left to right, row 1 right to left, and so
 on. The scored arrow on each row shows the data direction. The four corner dots are the
 last four LEDs of the chain (D4, D3, D2, D1).
