@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word clock perfboard stickers</title>
+<meta name="claude:search" content="Two black-and-white stickers for a 4 x 6 inch shipping label: a map of a word clock's control board seen from the component side, with every connector J1 to J6 and its pins named, and the solder side mirrored with all its wiring, for repairs. Like a printed circuit board silkscreen for a hand-wired perfboard.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d6cf;font:8pt/1.2 Arial,Helvetica,sans-serif;color:#000;padding:16px}
+.sheet{width:4in;height:6in;background:#fff;margin:0 auto;display:flex;flex-direction:column;box-shadow:0 2px 10px #0003}
+.st{height:3in;padding:.08in .1in;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.cut{border-top:1px dashed #000;position:relative;height:0}
+.cut span{position:absolute;right:.1in;top:-5pt;background:#fff;font-size:6pt;padding:0 3pt}
+h1{font-size:9pt;line-height:1.1;width:100%;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1pt solid #000;padding-bottom:1.5pt;margin-bottom:2pt}
+h1 small{font-size:6.5pt;font-weight:400}
+svg{display:block;width:100%;flex:1 1 auto;min-height:0}
+.key{font-size:6.3pt;width:100%;text-align:center}
+@page{size:4in 6in;margin:0}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="st">
+    <h1>Control board · component side <small>as it sits in the cover, USB to the top</small></h1>
+    <svg id="front" role="img" aria-label="Component side of the control board"></svg>
+  </div>
+  <div class="cut"><span>cut here</span></div>
+  <div class="st">
+    <h1>Control board · solder side <small>mirrored, as seen with the board turned over</small></h1>
+    <svg id="back" role="img" aria-label="Solder side of the control board"></svg>
+    <div class="key">thick solid = 5 V · thick hollow = GND · thick dashed = 3.3 V · thin = signal wires, labelled</div>
+  </div>
+</div>
+<script>
+{
+// the same layout as docs/perfboard/assembly.html (hole grid columns 0-23, rows 0-17, component side)
+const BUS=[
+ [[0,0],[19,0],'5V'],[[19,0],[23,0],'5V',1],[[2,0],[2,3],'5V'],[[23,0],[23,9],'5V',1],[[22,4],[23,4],'5V',1],
+ [[22,9],[23,9],'5V',1],[[22,0],[22,1],'5V',1],[[19,0],[19,1],'5V',1],
+ [[0,17],[23,17],'GND'],[[0,4],[0,17],'GND'],[[0,4],[2,4],'GND'],[[21,2],[21,8],'GND',1],[[21,8],[21,17],'GND'],
+ [[21,2],[22,2],'GND',1],[[21,5],[22,5],'GND',1],[[21,8],[22,8],'GND',1],[[19,3],[21,3],'GND',1],
+ [[3,16],[3,17],'GND'],[[8,16],[8,17],'GND'],[[14,16],[14,17],'GND'],[[16,16],[16,17],'GND'],[[19,14],[19,17],'GND'],
+ [[1,15],[13,15],'3V3'],[[1,5],[1,15],'3V3'],[[1,5],[2,5],'3V3'],[[2,15],[2,16],'3V3'],[[7,15],[7,16],'3V3'],[[13,15],[13,16],'3V3'],
+ [[15,0],[15,4],'5V'],[[11,0],[11,8],'5V'],[[11,4],[12,4],'5V'],[[11,5],[12,5],'5V'],[[11,7],[12,7],'5V'],[[11,8],[12,8],'5V'],
+ [[16,0],[16,9],'5V'],[[15,8],[16,8],'5V'],[[15,9],[16,9],'5V']];
+const JMP=[
+ [[8,3],[15,6],-.18,'LED data'],[[15,7],[17,7],0,''],[[20,7],[22,7],0,''],[[15,5],[21,6],.12,''],[[12,10],[12,17],.08,''],
+ [[8,4],[10,16],-.08,'SDA'],[[10,16],[5,16],-.22,''],[[8,5],[9,16],-.05,'SCL'],[[9,16],[4,16],-.36,''],
+ [[2,7],[15,16],.1,'DCF77 T'],[[8,8],[17,12],.1,'button']];
+const ESP_L=['5V','GND','3V3','IO4','IO3','IO2','IO1','IO0'],ESP_R=['IO5','IO6','IO7','IO8','IO9','IO10','IO20','IO21'];
+const IC_L=['1OE','1A','1Y','2OE','2A','2Y','GND'],IC_R=['VCC','4OE','4A','4Y','3OE','3A','3Y'];
+const CONN=[['J1','power in',[[22,1,'5V'],[22,2,'GND']],'r'],['J3','runners',[[22,4,'5V'],[22,5,'GND']],'r'],['J2','LED data',[[22,7,'DATA'],[22,8,'GND'],[22,9,'5V']],'r'],
+ ['J5','BH1750',[[2,16,'VCC'],[3,16,'GND'],[4,16,'SCL'],[5,16,'SDA']],'d'],['J6','DS3231',[[7,16,'VCC'],[8,16,'GND'],[9,16,'SCL'],[10,16,'SDA']],'d'],
+ ['J4','DCF77',[[13,16,'VDD'],[14,16,'G'],[15,16,'T'],[16,16,'P']],'d']];
+const U=10,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function draw(el,back){
+ const X=c=>(back?23-c:c)*U,Y=r=>r*U,f=n=>(+n).toFixed(1);
+ const side=s=>back?({r:'l',l:'r'}[s]||s):s;
+ const T=(x,y,t,a,sz,w,fill)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${a}" dominant-baseline="middle" font-size="${sz}" font-weight="${w||700}" fill="${fill||'#000'}" stroke="#fff" stroke-width="1.6" paint-order="stroke">${esc(t)}</text>`;
+ const lab=(c,r,t,s,sz)=>{s=side(s);if(s==='d'){const x=X(c),y=Y(r)+4.4;return T(x,y,t,'start',sz||5.6).replace('<text ',`<text transform="rotate(90 ${f(x)} ${f(y)})" `)}const o={r:[4.2,0,'start'],l:[-4.2,0,'end']}[s];return T(X(c)+o[0],Y(r)+o[1],t,o[2],sz||5.6)};
+ const pad=(c,r)=>`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r="2.3" fill="#fff" stroke="#000" stroke-width=".9"/>`;
+ const box=(c0,r0,c1,r1,sw,inner,dash)=>{const x0=Math.min(X(c0),X(c1)),x1=Math.max(X(c0),X(c1));return`<rect x="${f(x0)}" y="${f(Y(r0))}" width="${f(x1-x0)}" height="${f(Y(r1)-Y(r0))}" rx="2.5" fill="#fff" stroke="#000" stroke-width="${sw}"${dash?' stroke-dasharray="3 2"':''}/>${inner||''}`};
+ const ghost=back;
+ let s=`<rect x="${f(Math.min(X(-2.28),X(25.28)))}" y="${f(Y(-1.34))}" width="${f(27.56*U)}" height="${f(19.68*U)}" rx="5" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+ for(const [c,r] of [[-1.49,-.16],[24.49,-.16],[-1.49,17.16],[24.49,17.16]])s+=`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r="4.3" fill="none" stroke="#000" stroke-width="1.2"/>`;
+ for(let c=0;c<24;c++)for(let r=0;r<18;r++)s+=`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r=".9" fill="#888"/>`;
+ // parts
+ let parts='';
+ const sw=ghost?.6:1.3;
+ const ex=(X(1.45)+X(8.55))/2;
+ parts+=box(1.45,.6,8.55,11,sw,`<rect x="${f(ex-14)}" y="${f(Y(-.3))}" width="28" height="12" fill="#fff" stroke="#000" stroke-width="${sw}"/>`+T(ex,Y(.35),'USB','middle',5)+
+  (ghost?'':T(ex,Y(1.75),'ESP32-C3 SuperMini','middle',5.4,800))+
+  ESP_L.map((t,i)=>pad(2,3+i)+lab(2,3+i,t,'r',5.2)).join('')+ESP_R.map((t,i)=>pad(8,3+i)+lab(8,3+i,t,'l',5.2)).join(''),ghost);
+ const ix=(X(12.35)+X(14.65))/2;
+ parts+=box(12.35,3.5,14.65,10.5,sw,`<path d="M${f(ix-4)} ${f(Y(3.5))}a4 4 0 0 0 8 0" fill="#fff" stroke="#000" stroke-width="${sw}"/>`+
+  (ghost?'':T(ix,Y(7),'74AHCT','middle',4.6,800)+T(ix,Y(7.6),'125','middle',4.6,800))+
+  IC_L.map((t,i)=>pad(12,4+i)+lab(12,4+i,`${i+1} ${t}`,'l',4.6)).join('')+IC_R.map((t,i)=>pad(15,4+i)+lab(15,4+i,`${t} ${14-i}`,'r',4.6)).join(''),ghost);
+ parts+=box(17.4,6.75,19.6,7.25,sw,'',ghost)+pad(17,7)+pad(20,7)+T((X(17)+X(20))/2,Y(6.2),'R1 330 Ω','middle',5);
+ parts+=box(16.6,11.6,19.4,14.4,sw,[[17,12],[19,12],[17,14],[19,14]].map(([c,r])=>pad(c,r)).join('')+T(X(18),Y(13),'SW1','middle',6,800),ghost);
+ parts+=`<circle cx="${f(X(19))}" cy="${f(Y(2))}" r="11.5" fill="#fff" stroke="#000" stroke-width="${sw}"${ghost?' stroke-dasharray="3 2"':''}/>`+pad(19,1)+pad(19,3)+lab(19,1,'+','l',9)+lab(19,3,'−','l',9)+T(X(19)+(back?-7:7),Y(2),'C1','middle',5.5,800);
+ for(const [name,what,pins,sd] of CONN){
+  const cs=pins.map(p=>p[0]),rs=pins.map(p=>p[1]),x0=Math.min(...cs.map(X)),x1=Math.max(...cs.map(X)),y0=Y(Math.min(...rs)),y1=Y(Math.max(...rs));
+  parts+=`<rect x="${f(x0-4.5)}" y="${f(y0-4.5)}" width="${f(x1-x0+9)}" height="${f(y1-y0+9)}" fill="#fff" stroke="#000" stroke-width="${ghost?.8:1.6}"/>`;
+  parts+=pins.map(([c,r,t])=>pad(c,r)+lab(c,r,t,sd,5.4)).join('');
+  if(sd==='r'){const nx=back?X(22)-16:X(22)+16,ny=(y0+y1)/2;parts+=T(nx,ny-3,name,back?'end':'start',9,800)+T(nx,ny+5,what,back?'end':'start',4.8,600)}
+  else{const nx=(x0+x1)/2;parts+=T(nx,Y(16)+31,name,'middle',9,800)+T(nx,Y(16)+38,what,'middle',4.8,600)}
+ }
+ // wiring (solder side only)
+ let w='';
+ if(back){
+  for(const [a,b,net,heavy] of BUS){
+   const ln=(col,wd,dash)=>`<line x1="${f(X(a[0]))}" y1="${f(Y(a[1]))}" x2="${f(X(b[0]))}" y2="${f(Y(b[1]))}" stroke="${col}" stroke-width="${wd}" stroke-linecap="round"${dash?' stroke-dasharray="4 3"':''}/>`;
+   const wd=heavy?4.6:3.2;
+   w+=net==='GND'?ln('#000',wd)+ln('#fff',wd-2.2):net==='3V3'?ln('#000',wd,true):ln('#000',wd);
+  }
+  for(const [a,b,bend,t] of JMP){
+   const x0=X(a[0]),y0=Y(a[1]),x1=X(b[0]),y1=Y(b[1]),bd=-bend,cx=(x0+x1)/2-(y1-y0)*bd,cy=(y0+y1)/2+(x1-x0)*bd;
+   w+=`<path d="M${f(x0)} ${f(y0)}Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><circle cx="${f(x0)}" cy="${f(y0)}" r="1.8"/><circle cx="${f(x1)}" cy="${f(y1)}" r="1.8"/>`;
+   if(t)w+=T((x0+x1)/4+cx/2,(y0+y1)/4+cy/2-3,t,'middle',5,800);
+  }
+  w+=T(X(6),Y(0)-5,'5 V','middle',5.5,800)+T(X(6),Y(17)-5,'GND','middle',5.5,800)+T(X(6),Y(15)-5,'3.3 V','middle',5.5,800);
+ }
+ s+=back?`<g opacity=".55">${parts}</g>`+w+parts.replace(/<(rect|circle|path)[^>]*\/>/g,''):parts;
+ el.setAttribute('viewBox',`${-2.5*U} ${-1.6*U} ${28*U} ${22.4*U}`);
+ el.innerHTML=s;
+}
+draw(document.getElementById('front'),false);
+draw(document.getElementById('back'),true);
+}
+</script>
+</body>
+</html>
