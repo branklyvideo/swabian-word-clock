@@ -55,6 +55,11 @@ def _leds(region) -> str:
         out.append("  {0, 0},\n")
     out.append("};\n\n")
     out.append(f"constexpr uint16_t KEY_FIRST[KEY_COUNT + 1] = {{{', '.join(map(str, first))}}};\n\n")
+    rows = led_map(leds)["rows"]
+    starts = [r["first_index"] for r in rows] + [rows[-1]["first_index"] + rows[-1]["count"]]
+    out.append("// Chain index where each row starts (hardware test); the corner dots follow the last row.\n")
+    out.append(f"constexpr uint8_t ROW_COUNT = {len(rows)};\n")
+    out.append(f"constexpr uint16_t ROW_FIRST[ROW_COUNT + 1] = {{{', '.join(map(str, starts))}}};\n\n")
     out.append("}  // namespace grid\n")
     return "".join(out)
 

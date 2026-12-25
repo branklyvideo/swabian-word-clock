@@ -34,3 +34,9 @@ def test_golden_has_every_minute():
     assert len(lines) == 5760
     assert "T 1 07:17 SISCH VIERDL H8 D1 D2" in lines
     assert "M 0 07:40 ZWANZICH VOR H8" in lines
+
+
+def test_row_starts_for_the_hardware_test():
+    text = render_files()["firmware/wordclock/src/core/generated/leds_clock.h"]
+    assert "constexpr uint8_t ROW_COUNT = 12;" in text
+    assert "constexpr uint16_t ROW_FIRST[ROW_COUNT + 1] = {0, 19, 38, 57, 76, 95, 114, 134, 153, 172, 192, 211, 230};" in text

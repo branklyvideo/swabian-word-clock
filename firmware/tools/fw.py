@@ -1,6 +1,6 @@
 """Build, flash and release the word clock firmware.
 
-    python firmware/tools/fw.py compile [--test-piece] [--dev-cap] [--crash-test] [--dcf-inject] [--soak]
+    python firmware/tools/fw.py compile [--hwtest] [--test-piece] [--dev-cap] [--crash-test] [--dcf-inject] [--soak]
     python firmware/tools/fw.py upload --port COM5      first flash over USB (writes the partition table)
     python firmware/tools/fw.py upload --ip 192.168.4.1 over WiFi, through the clock's upload page
     python firmware/tools/fw.py monitor --port COM5
@@ -22,7 +22,7 @@ OUT = ROOT / "out" / "fw"
 BUILD = OUT / "build"
 FQBN = "esp32:esp32:nologo_esp32c3_super_mini"
 MAX_APP = 1966080  # one 0x1E0000 app slot of partitions.csv (min_spiffs)
-FLAGS = {"test_piece": "WORDCLOCK_TEST_PIECE", "dev_cap": "WORDCLOCK_DEV_CAP",
+FLAGS = {"test_piece": "WORDCLOCK_TEST_PIECE", "dev_cap": "WORDCLOCK_DEV_CAP", "hwtest": "WORDCLOCK_HWTEST",
          "crash_test": "WORDCLOCK_CRASH_TEST", "dcf_inject": "WORDCLOCK_DCF_INJECT", "soak": "WORDCLOCK_SOAK"}
 
 

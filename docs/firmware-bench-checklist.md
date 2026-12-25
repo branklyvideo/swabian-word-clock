@@ -16,6 +16,25 @@ After the first USB flash you can upload over WiFi: `fw.py upload --ip 192.168.4
 clock's setup WiFi) or its home-network IP. With LEDs connected, power the clock from its USB-C
 supply; if only the PC's USB powers it, build with `--dev-cap` (LEDs capped at 0.4 A).
 
+## 0. Hardware test: solder joints, LEDs and sensors
+
+`fw.py compile --hwtest`, flash it over USB, open the monitor. No WiFi in this build; the LEDs are
+capped low, so the PC's USB can power it (a USB 3 port is safer than USB 2).
+
+- [ ] The monitor shows `HARDWARE TEST` and an I2C line with `0x68 DS3231 clock`, `0x57 EEPROM on the
+      clock module` and `0x23 BH1750 light sensor`. Missing ones: check that module's terminal.
+- [ ] Every 2 s: the DS3231 time, the lux (cover the sensor: it drops) and the DCF77 pin. In the US the
+      DCF77 shows no changes; that's normal.
+- [ ] The button: `pressed` / `released`; a press skips to the next LED pattern.
+- [ ] **Walk:** one LED at a time runs along the whole chain, row 1 left to right, row 2 back, and so
+      on, then the four corner dots. The monitor names the row. **Where the walk stops, the data joint
+      before that LED is bad** (or that LED is dead).
+- [ ] **Rows:** row 1 red, row 2 green, row 3 blue, and so on. Wrong colours on every row: the strip's
+      colour order isn't GRB (tell Claude). One row wrong or dark: that row's data or power.
+- [ ] **All white:** every LED dim white. A row that fades or turns yellow towards one end has a bad
+      power tap.
+- [ ] **Words, then corner dots:** each word lights alone, then D1 to D4 one at a time.
+
 ## 1. Perfboard basics (no LEDs needed)
 
 - [ ] Flash over USB, open the monitor. Expect `wordclock 0.1.0, boot 1, reset: power on` and a line

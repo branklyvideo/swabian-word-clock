@@ -314,7 +314,8 @@ the library `Adafruit NeoPixel` 1.15.5.
 .venv/Scripts/python firmware/tools/fw.py monitor --port COM5
 ```
 
-Build options: `--dev-cap` (LEDs capped at 0.4 A, for USB power from a PC), `--soak` (LED glitch test),
+Build options: `--hwtest` (hardware test: LED walk, rows, white, words and dots, plus a serial report of the
+perfboard), `--dev-cap` (LEDs capped at 0.4 A, for USB power from a PC), `--soak` (LED glitch test),
 `--crash-test` (rollback test), `--dcf-inject` (DCF77 test signal on IO4), `--test-piece` (the 12-LED
 test piece; local only, never released).
 

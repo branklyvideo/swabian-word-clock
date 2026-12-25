@@ -23,4 +23,8 @@ constexpr LedRef KEY_LEDS[] = {
 
 constexpr uint16_t KEY_FIRST[KEY_COUNT + 1] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 4, 4, 4, 4, 4};
 
+// Chain index where each row starts (hardware test); the corner dots follow the last row.
+constexpr uint8_t ROW_COUNT = 2;
+constexpr uint16_t ROW_FIRST[ROW_COUNT + 1] = {0, 6, 12};
+
 }  // namespace grid
