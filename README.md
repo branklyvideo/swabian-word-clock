@@ -339,3 +339,5 @@ if it crashes or hangs before that, the clock goes back to the old one and never
 version again. `fw.py release --local` publishes from the PC instead.
 
 Hardware checks for the bench and the handover: `docs/firmware-bench-checklist.md`.
+
+Service stickers for the inside of the cover (4 × 6 in shipping label, cut in half): `docs/sticker/sticker.pdf`.

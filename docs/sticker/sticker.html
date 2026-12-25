@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word clock service stickers</title>
+<meta name="claude:search" content="Two black-and-white service stickers for the inside of a word clock, sized for a 4 x 6 inch shipping label and cut in half: one lists every terminal of the control board, its pins and what it connects to, with a small drawing of the LED chain; the other lists power, the setup WiFi with a blank for the password, the button, firmware updates, screws and the coin cell.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d6cf;font:8.3pt/1.2 Arial,Helvetica,sans-serif;color:#000;padding:16px}
+.sheet{width:4in;height:6in;background:#fff;margin:0 auto;display:flex;flex-direction:column;box-shadow:0 2px 10px #0003}
+.st{height:3in;padding:.11in .13in;display:flex;flex-direction:column;gap:3pt;overflow:hidden}
+.cut{border-top:1px dashed #000;position:relative;height:0}
+.cut span{position:absolute;right:.1in;top:-5pt;background:#fff;font-size:6pt;padding:0 3pt}
+h1{font-size:10.5pt;line-height:1.05;border-bottom:1.5pt solid #000;padding-bottom:2pt;display:flex;justify-content:space-between;align-items:baseline}
+h1 small{font-size:7pt;font-weight:400}
+table{border-collapse:collapse;width:100%}
+td{padding:1.1pt 2pt;vertical-align:top;border-bottom:.5pt solid #000}
+td:first-child{font-weight:700;white-space:nowrap;width:1%}
+td.pins{white-space:nowrap;font-family:"Arial Narrow",Arial,sans-serif;width:1%}
+.row{display:flex;gap:6pt;min-height:0}
+.row>div{min-width:0}
+.k{font-weight:700}
+.box{border:.8pt solid #000;padding:2pt 3pt}
+.blank{display:inline-block;border-bottom:.8pt solid #000;min-width:1.55in;height:9pt;vertical-align:bottom}
+ul{padding-left:9pt}
+li{margin:.6pt 0}
+svg{display:block}
+@page{size:4in 6in;margin:0}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;margin:0}}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="st">
+    <h1>Word clock · control board <small>seen from the component side</small></h1>
+    <div class="row">
+      <div style="flex:1 1 auto">
+        <table>
+          <tr><td>J1</td><td class="pins">5V · GND</td><td>power in, from both USB-C boards, each through a 1N5822</td></tr>
+          <tr><td>J3</td><td class="pins">5V · GND</td><td>LED runners: 5 V left, GND right</td></tr>
+          <tr><td>J2</td><td class="pins">DATA · GND · 5V</td><td>LED data to row 1 at the top left; 5V unused</td></tr>
+          <tr><td>J5</td><td class="pins">VCC · GND · SCL · SDA</td><td>BH1750 light sensor, top wall, 3.3 V</td></tr>
+          <tr><td>J6</td><td class="pins">VCC · GND · SCL · SDA</td><td>DS3231 clock, 3.3 V</td></tr>
+          <tr><td>J4</td><td class="pins">VDD · G · T · P</td><td>DCF77 receiver, 3.3 V only</td></tr>
+        </table>
+      </div>
+      <div style="flex:0 0 1.05in">
+        <svg viewBox="0 0 100 112" width="100%" aria-label="LED chain">
+          <rect x="6" y="6" width="88" height="88" fill="none" stroke="#000" stroke-width="1"/>
+          <text x="50" y="4.5" text-anchor="middle" font-size="6.5" font-weight="700">TOP</text>
+          <path id="snake" d="M8 16H86V22H14V28H86V34H14V40H86V46H14V52H86V58H14V64H86V70H14V76H86V82H14V88H8" fill="none" stroke="#000" stroke-width="1.3"/>
+          <path d="M1 16H7" stroke="#000" stroke-width="1.3"/><path d="M5 13.5 8 16 5 18.5" fill="none" stroke="#000" stroke-width="1.2"/>
+          <text x="1" y="12" font-size="6" font-weight="700">IN</text>
+          <circle cx="11" cy="91" r="2.6"/><circle cx="89" cy="91" r="2.6"/><circle cx="89" cy="9" r="2.6"/><circle cx="11" cy="9" r="2.6"/>
+          <path d="M8 88L11 91L89 91L89 9L11 9" fill="none" stroke="#000" stroke-width=".8" stroke-dasharray="2 1.5"/>
+          <text x="11" y="102" text-anchor="middle" font-size="6.5" font-weight="700">D4</text>
+          <text x="89" y="102" text-anchor="middle" font-size="6.5" font-weight="700">D3</text>
+          <text x="16" y="10" font-size="6.5" font-weight="700">D1</text><text x="84" y="10" text-anchor="end" font-size="6.5" font-weight="700">D2</text>
+          <text x="50" y="110" text-anchor="middle" font-size="7">rows 1–12, then D4 D3 D2 D1</text>
+        </svg>
+        <div style="font-size:6.5pt;line-height:1.15">Data in at row 1, top left. Rows snake down; the 4 corner dots (on the back) come last: 230 + 4 LEDs.</div>
+      </div>
+    </div>
+    <div class="box"><span class="k">ESP32-C3:</span> LED data IO5 → 74AHCT125 → 330 Ω · SDA IO6 · SCL IO7 · DCF77 IO3 · button IO10 · DS3231 holds UTC</div>
+  </div>
+
+  <div class="cut"><span>cut here</span></div>
+
+  <div class="st">
+    <h1>Word clock · service <small>github.com/branklyvideo/swabian-word-clock</small></h1>
+    <div class="box"><span class="k">Setup WiFi</span> "Wordclock" · password <span class="blank"></span><br>Page: <span class="k">192.168.4.1</span>, or <span class="k">wordclock.local</span> on the home WiFi</div>
+    <ul>
+      <li><span class="k">Power:</span> USB-C charger, 5 V, 3 A or more. Bottom socket for hanging, back socket for standing; both may be plugged in.</li>
+      <li><span class="k">Never</span> connect the ESP32's own USB to a PC while a charger is plugged in.</li>
+      <li><span class="k">Button</span> (cover off): hold 3 s = restart · hold 10 s = factory reset (keeps the password).</li>
+      <li><span class="k">Firmware</span> updates itself daily from GitHub and rolls back if a version fails. USB: <span class="k">fw.py upload --port COMx</span>.</li>
+      <li><span class="k">Screws:</span> LED plate 9 × M3×10 · cover 6 × M3×8 countersunk · foot 2 × M3×12 · perfboard 4 × M2×6.</li>
+      <li><span class="k">Coin cell:</span> CR2032 in the DS3231; it only works during power cuts. Change it every 5 years or so.</li>
+      <li><span class="k">Hanging:</span> 2 wall screws 120 mm apart, 7 mm out. Keyholes at the top.</li>
+    </ul>
+  </div>
+
+</div>
+</body>
+</html>
