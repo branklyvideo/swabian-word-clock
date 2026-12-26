@@ -8,7 +8,10 @@ The guide, the board-map sticker and docs/perfboard/perfboard.png draw from this
 """
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
+from pathlib import Path
 
 Hole = tuple[int, int]
 
@@ -205,9 +208,40 @@ def describe() -> str:
     return "\n".join(out)
 
 
+# pages that draw the board from a copy of js_data() between /*BOARD*/ and /*END*/ (repo paths)
+PAGES: tuple[Path, ...] = (Path("docs/perfboard/assembly.html"),)
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def js_data() -> dict:
+    """The board as the pages draw it (plain lists, so it survives a JSON round trip)."""
+    return {
+        "parts": [{"ref": p.ref, "kind": p.kind, "body": list(p.body), "step": p.step, "entry": p.entry,
+                   "pins": [[q.hole[0], q.hole[1], q.name, q.net, q.side] for q in p.pins]} for p in PARTS],
+        "wires": [{"pts": [list(h) for h in w.pts], "net": w.net, "bare": w.bare, "step": w.step, "label": w.label}
+                  for w in WIRES],
+        "crossings": [list(h) for h in CROSSINGS],
+        "pins": firmware_pins(),
+    }
+
+
+def write_pages() -> None:
+    blob = json.dumps(js_data(), separators=(",", ":"), ensure_ascii=False)
+    for page in PAGES:
+        path = ROOT / page
+        text = path.read_text(encoding="utf-8")
+        new, n = re.subn(r"(/\*BOARD\*/).*?(/\*END\*/)", lambda m: m.group(1) + blob + m.group(2), text, flags=re.S)
+        assert n == 1, f"{page}: expected one BOARD block, found {n}"
+        path.write_text(new, encoding="utf-8", newline="\n")
+        print(f"wrote {len(blob)} bytes of board data into {page}")
+
+
 if __name__ == "__main__":
     import sys
+    sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:] == ["describe"]:
         print(describe())
+    elif sys.argv[1:] == ["write"]:
+        write_pages()
     else:
-        sys.exit("usage: python -m clock.perfboard describe")
+        sys.exit("usage: python -m clock.perfboard describe|write")

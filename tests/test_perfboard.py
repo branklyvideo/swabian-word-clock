@@ -1,4 +1,5 @@
 """The clock's own perfboard layout: clean wiring, the right parts on the right edges, firmware pins that match."""
+import json
 import re
 from pathlib import Path
 
@@ -90,3 +91,26 @@ def test_describe_is_one_based():
     esp = pins_of("U1")
     c, r = esp["IO5"].hole
     assert f"U1 IO5: column {c + 1}, row {r + 1}" in text
+
+
+def board_block(page):
+    text = (ROOT / page).read_text(encoding="utf-8")
+    m = re.search(r"/\*BOARD\*/(.*?)/\*END\*/", text, re.S)
+    assert m, f"no BOARD block in {page}"
+    return json.loads(m.group(1))
+
+
+def test_pages_carry_current_board():
+    from clock.perfboard import PAGES, js_data
+    assert PAGES
+    for page in PAGES:
+        assert board_block(page) == js_data(), page
+
+
+def test_guide_holes_exist():
+    html = (ROOT / "docs" / "perfboard" / "assembly.html").read_text(encoding="utf-8")
+    steps = html[html.index('<ol class="steps"'):html.index("</ol>")]
+    used = {p.hole for part in PARTS for p in part.pins} | {h for w in WIRES for h in w.pts}
+    found = re.findall(r"column (\d+),? row (\d+)", steps)
+    assert found, "the steps name no holes"
+    assert [(c, r) for c, r in found if (int(c) - 1, int(r) - 1) not in used] == []
