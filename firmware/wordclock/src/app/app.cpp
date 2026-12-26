@@ -344,7 +344,7 @@ void dcfListen() {
 }
 
 #if defined(WORDCLOCK_DCF_INJECT)
-// Test build: a synthetic DCF77 signal on IO4 (jumper it to IO3) for German time now + 3 h 20 min.
+// Test build: a synthetic DCF77 signal on IO3 (jumper it to IO0) for German time now + 3 h 20 min.
 void injectDcf(uint32_t ms) {
   const uint32_t elapsed = ms - injectStartMs;
   const uint32_t minute = elapsed / 60000, s = (elapsed / 1000) % 60, within = elapsed % 1000;
@@ -531,7 +531,7 @@ void begin() {
   pinMode(PIN_DCF_INJECT, OUTPUT);
   injectStartMs = millis();
   injectBaseUtc = ((timeValid ? nowUtc : 1814443200LL) + 3 * 3600 + 20 * 60) / 60 * 60;
-  logEvent("DCF77 INJECTION BUILD: jumper IO4 to IO3");
+  logEvent("DCF77 INJECTION BUILD: jumper IO3 to IO0");
 #endif
 }
 

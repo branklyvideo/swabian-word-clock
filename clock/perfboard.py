@@ -102,3 +102,112 @@ def terminal(ref: str, first: Hole, along: str, pitch: int, pins: list[tuple[str
         c0, c1 = (first[0] - inside, first[0] + out) if entry == "r" else (first[0] - out, first[0] + inside)
     return Part(ref, "terminal", tuple(Pin(lab, h, net, entry) for (lab, net), h in zip(pins, holes)),
                 (c0, r0, c1, r1), step, entry)
+
+
+def _part(ref: str, kind: str, pins: list[tuple[str, Hole, str | None]], body, step: int, side: str = "u") -> Part:
+    return Part(ref, kind, tuple(Pin(n, h, net, side) for n, h, net in pins), body, step)
+
+
+# ---- the clock's board --------------------------------------------------------------------------------------
+#
+# Power: 5 V along row 0, GND along row 17, and a GND line under the level shifter (row 8) that joins J1's GND
+# down column 23. Under the SuperMini the solder side is free between its pin columns: the ESP's GND and 3.3 V
+# and the I2C lines leave their pins sideways there and run straight down to J6. J5 gets its I2C lines down the
+# left edge. The LED data enters the level shifter between its pin rows and leaves it straight to R1 and J2.
+
+PARTS: tuple[Part, ...] = (
+    esp32c3_supermini(2, 3, {"5V": "5V", "GND": "GND", "3V3": "3V3", "IO4": "LED", "IO6": "SDA", "IO7": "SCL",
+                             "IO0": "DCF", "IO1": "BTN"}, 3),
+    dip14("U2", (11, 7), "l", {1: "GND", 2: "LED", 3: "LEDY", 4: "GND", 5: "GND", 6: None, 7: "GND",
+                               8: None, 9: "5V", 10: "5V", 11: None, 12: "5V", 13: "5V", 14: "5V"}, 2),
+    _part("C2", "ceramic", [("100 nF", (10, 4), "5V"), ("", (10, 7), "GND")], (9.6, 4.5, 10.4, 6.5), 2, "l"),
+    _part("R1", "resistor", [("", (18, 6), "LEDY"), ("", (22, 6), "DATA")], (18.4, 5.65, 21.6, 6.35), 2),
+    _part("SW1", "button", [("", (12, 11), "BTN"), ("", (14, 11), None), ("", (12, 13), None),
+                            ("", (14, 13), "GND")], (11.8, 10.8, 14.2, 13.2), 2),
+    _part("C1", "elko", [("+", (19, 0), "5V"), ("−", (19, 2), "GND")], (17.03, -0.97, 20.97, 2.97), 4, "l"),
+    terminal("J1", (23, 2), "c", 2, [("5V", "5V"), ("GND", "GND")], "r", 4),
+    terminal("J2", (22, 7), "c", 1, [("DATA", "DATA"), ("GND", "GND")], "r", 4),
+    terminal("J5", (0, 16), "r", 1, [("SDA", "SDA"), ("SCL", "SCL"), ("GND", "GND"), ("VCC", "3V3")], "d", 4),
+    terminal("J6", (4, 16), "r", 1, [("SCL", "SCL"), ("SDA", "SDA"), ("GND", "GND"), ("VCC", "3V3")], "d", 4),
+    terminal("J4", (8, 16), "r", 1, [("VDD", "3V3"), ("G", "GND"), ("T", "DCF"), ("P", "GND")], "d", 4),
+)
+
+
+def _w(net: str, bare: bool, step: int, *pts: Hole, label: str = "") -> Wire:
+    return Wire(tuple(pts), net, bare, step, label)
+
+
+WIRES: tuple[Wire, ...] = (
+    # step 5: power, bare wire
+    _w("5V", True, 5, (8, 0), (23, 0), label="5 V"),
+    _w("5V", True, 5, (8, 0), (8, 3)),                      # the ESP's 5V pin
+    _w("5V", True, 5, (23, 0), (23, 2)),                    # J1 5V
+    _w("GND", True, 5, (2, 17), (23, 17), label="GND"),
+    _w("GND", True, 5, (23, 4), (23, 17)),                  # J1 GND, down the right edge
+    _w("GND", True, 5, (10, 8), (23, 8)),                   # the GND line under the level shifter, J2 GND on it
+    _w("GND", True, 5, (19, 2), (19, 8)),                   # C1 −
+    _w("GND", True, 5, (8, 4), (6, 4), (6, 17)),            # the ESP's GND, under it, through J6 GND
+    _w("GND", True, 5, (2, 16), (2, 17)),                   # J5 GND
+    _w("GND", True, 5, (9, 16), (9, 17)),                   # J4 G
+    _w("GND", True, 5, (11, 16), (11, 17)),                 # J4 P (receiver on)
+    _w("GND", True, 5, (14, 13), (14, 17)),                 # SW1
+    _w("3V3", True, 5, (8, 5), (7, 5), (7, 16), (8, 16), label="3.3 V"),   # J6 VCC, J4 VDD
+    _w("3V3", False, 5, (7, 15), (3, 15), (3, 16), label="3.3 V to J5"),   # insulated: hops over the ESP's GND
+    # step 6: level shifter power and tie-offs
+    _w("5V", True, 6, (11, 0), (11, 4)),
+    _w("5V", True, 6, (10, 4), (13, 4)),                    # C2, VCC (14), 4OE (13), 4A (12)
+    _w("5V", True, 6, (15, 0), (15, 4), (16, 4)),           # 3OE (10), 3A (9)
+    _w("GND", True, 6, (10, 7), (10, 8)),                   # C2
+    _w("GND", True, 6, (11, 7), (11, 8)),                   # 1OE (1): gate 1 on
+    _w("GND", True, 6, (14, 7), (14, 8)),                   # 2OE (4)
+    _w("GND", True, 6, (15, 7), (15, 8)),                   # 2A (5)
+    _w("GND", True, 6, (17, 7), (17, 8)),                   # GND (7)
+    # step 7: LED data, insulated
+    _w("LED", False, 7, (8, 6), (12, 6), (12, 7), label="LED data"),   # IO4 to 1A
+    _w("LEDY", False, 7, (13, 7), (13, 6), (18, 6)),                   # 1Y to R1
+    _w("DATA", False, 7, (22, 6), (22, 7)),                            # R1 to J2 DATA
+    # step 8: sensors, DCF77, button
+    _w("SDA", False, 8, (2, 4), (5, 4), (5, 16), label="SDA"),         # IO6 to J6
+    _w("SCL", False, 8, (2, 5), (4, 5), (4, 16), label="SCL"),         # IO7 to J6
+    _w("SDA", False, 8, (2, 4), (0, 4), (0, 16)),                      # IO6 to J5, down the left edge
+    _w("SCL", False, 8, (2, 5), (1, 5), (1, 16)),                      # IO7 to J5
+    _w("DCF", False, 8, (8, 10), (10, 10), (10, 16), label="DCF77 T"),  # IO0 to J4 T
+    _w("BTN", False, 8, (8, 9), (12, 9), (12, 11), label="button"),    # IO1 to SW1
+)
+
+# insulated wires over bare ones of another net (see clock.perfboard_check.crossings)
+CROSSINGS: tuple[Hole, ...] = ((6, 15),)   # J5's 3.3 V wire over the ESP's GND
+
+AVOID_GPIO = frozenset({2, 5, 8, 9, 20, 21})   # strapping pins, the board LED, UART0, and IO5 (saw 5 V once)
+SIGNALS = {"LED": "PIN_LED", "SDA": "PIN_SDA", "SCL": "PIN_SCL", "DCF": "PIN_DCF", "BTN": "PIN_BUTTON"}
+
+
+def firmware_pins() -> dict[str, int]:
+    """The firmware's pin constants, from the SuperMini pins that carry the signal nets."""
+    esp = next(p for p in PARTS if p.kind == "esp")
+    return {SIGNALS[p.net]: int(p.name[2:]) for p in esp.pins if p.net in SIGNALS}
+
+
+def hole_name(h: Hole) -> str:
+    return f"column {h[0] + 1}, row {h[1] + 1}"
+
+
+def describe() -> str:
+    """The board, 1-based as in the guide: every part's pins, then every wire."""
+    out = []
+    for part in PARTS:
+        out.append(f"{part.ref} ({part.kind}, step {part.step})")
+        for p in part.pins:
+            out.append(f"  {part.ref} {p.name or '-'}: {hole_name(p.hole)}  [{p.net or 'unconnected'}]")
+    for w in WIRES:
+        pts = " -> ".join(hole_name(h) for h in w.pts)
+        out.append(f"step {w.step} {'bare' if w.bare else 'insulated'} {w.net}: {pts}")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["describe"]:
+        print(describe())
+    else:
+        sys.exit("usage: python -m clock.perfboard describe")

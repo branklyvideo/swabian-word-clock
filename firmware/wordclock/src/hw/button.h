@@ -1,5 +1,5 @@
 #pragma once
-// The setup button on IO10 (to GND). Hold 3 s: restart. Hold 10 s: factory reset.
+// The setup button on IO1 (to GND). Hold 3 s: restart. Hold 10 s: factory reset.
 #include <stdint.h>
 
 namespace button {

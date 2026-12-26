@@ -139,7 +139,7 @@ Releases are public on GitHub. Before the first one, give `gh` permission to pus
 
 ## 9. DCF77 without a radio signal (in the US)
 
-- [ ] Unplug the T wire of the DCF77 receiver at J4. Put a jumper wire from IO4 to IO3.
+- [ ] Unplug the T wire of the DCF77 receiver at J4. Put a jumper wire from IO3 to IO0.
 - [ ] Build `fw.py compile --dcf-inject`, flash it, open the monitor. The log says
       `DCF77 INJECTION BUILD` and `DCF77: listening, WiFi off`. Within about 3 minutes it says
       `time set by dcf77` and the clock jumps 3 h 20 min ahead.

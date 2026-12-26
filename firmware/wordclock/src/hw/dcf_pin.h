@@ -1,5 +1,5 @@
 #pragma once
-// The DCF77 receiver's output on IO3: every change, time-stamped in an interrupt.
+// The DCF77 receiver's output on IO0: every change, time-stamped in an interrupt.
 #include <stdint.h>
 
 namespace dcfpin {
