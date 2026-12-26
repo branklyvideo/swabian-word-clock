@@ -1,7 +1,7 @@
 """Draw the perfboard layout for the word clock's electronics (docs/perfboard/perfboard.png).
 
 Hole grid of a 5 x 7 cm board (24 x 18 holes, 2.54 mm). Thick translucent lines are bare
-wire on the back (power buses), thin coloured curves are insulated jumpers on top.
+wire on the solder side (power buses), thin coloured curves are insulated wires, also on the solder side.
 """
 from pathlib import Path
 
@@ -61,12 +61,11 @@ def part(c0, r0, c1, r1, label, fc, tc="white", sub=None):
         ax.text((x0 + x1) / 2, (y0 + y1) / 2 - 0.45, sub, ha="center", va="center", color=tc, fontsize=7.5, zorder=4)
 
 # ---- bare power wires on the back (no two of them cross) ----
-bare([(0, 0), (23, 0)], "5V")                          # 5V bus along the top
+bare([(8, 0), (23, 0)], "5V")                          # 5V bus along the top, from the ESP's column
 bare([(0, 17), (23, 17)], "GND")                       # GND bus along the bottom
-bare([(1, 15), (13, 15)], "3V3")                       # 3V3 bus for the sensors
-bare([(1, 5), (1, 15)], "3V3"); bare([(1, 5), (2, 5)], "3V3", 4)
-bare([(0, 4), (0, 17)], "GND"); bare([(0, 4), (2, 4)], "GND", 4)
-bare([(2, 0), (2, 3)], "5V", 4)
+bare([(2, 15), (13, 15)], "3V3")                       # 3V3 bus for the sensors
+bare([(9, 5), (9, 15)], "3V3"); bare([(8, 5), (9, 5)], "3V3", 4)   # from the ESP's 3V3 pin, down column 10
+bare([(8, 0), (8, 3)], "5V", 4)                        # ESP 5V pin
 bare([(23, 0), (23, 9)], "5V"); bare([(22, 4), (23, 4)], "5V", 4); bare([(22, 9), (23, 9)], "5V", 4)
 bare([(22, 0), (22, 1)], "5V", 4)
 bare([(21, 2), (21, 17)], "GND"); bare([(21, 2), (22, 2)], "GND", 4); bare([(21, 5), (22, 5)], "GND", 4)
@@ -88,9 +87,10 @@ for c in (3, 8, 14, 16, 19):
 part(1.45, 0.6, 8.55, 11.0, "ESP32-C3", "#2b2b2b", sub="SuperMini  (USB up)")
 ax.add_patch(Rectangle((P(3.6, 0)[0], P(3.6, 0.6)[1] - 0.0), 2.8, 1.3, fc="#b0b0b0", ec="#555", zorder=4))
 ax.text(P(5, 0)[0], P(5, 0.2)[1] + 0.35, "USB-C", ha="center", fontsize=7, zorder=5)
-for i, lab in enumerate(["5V", "GND", "3V3", "IO4", "IO3", "IO2", "IO1", "IO0"]):
-    pin(2, 3 + i, lab, "r", color="white", size=7)
+# chip side up: the SuperMini's labels are on its underside, so seen from above IO5..IO21 are on the left
 for i, lab in enumerate(["IO5", "IO6", "IO7", "IO8", "IO9", "IO10", "IO20", "IO21"]):
+    pin(2, 3 + i, lab, "r", color="white", size=7)
+for i, lab in enumerate(["5V", "GND", "3V3", "IO4", "IO3", "IO2", "IO1", "IO0"]):
     pin(8, 3 + i, lab, "l", color="white", size=7)
 
 part(12.35, 3.5, 14.65, 10.5, "74AHCT\n125", "#262626")
@@ -132,17 +132,18 @@ for t, c in (("J5", 3.5), ("J6", 8.5), ("J4", 14.5)):
     ax.text(c, -ROWS - 1.7, t, ha="center", fontsize=11, fontweight="bold")
 
 # ---- jumpers on top ----
-jumper((8, 3), (15, 6), "DATA", bend=-0.18)            # IO5 -> 4A
+jumper((2, 3), (15, 6), "DATA", bend=-0.12)            # IO5 -> 4A
 jumper((15, 7), (17, 7), "DATA", bend=0.0)             # 4Y -> R1
 jumper((20, 7), (22, 7), "DATA", bend=0.0)             # R1 -> J2 DATA
 jumper((15, 5), (21, 6), "GND", bend=0.12)             # 4OE -> GND (output on)
 jumper((12, 10), (12, 17), "GND", bend=0.08)           # 74AHCT125 GND
-jumper((8, 4), (10, 16), "SDA", bend=-0.08)            # IO6 -> DS3231 SDA
+jumper((2, 4), (10, 16), "SDA", bend=-0.10)            # IO6 -> DS3231 SDA
 jumper((10, 16), (5, 16), "SDA", bend=-0.22)            # -> BH1750 SDA
-jumper((8, 5), (9, 16), "SCL", bend=-0.05)             # IO7 -> DS3231 SCL
+jumper((2, 5), (9, 16), "SCL", bend=-0.06)             # IO7 -> DS3231 SCL
 jumper((9, 16), (4, 16), "SCL", bend=-0.36)             # -> BH1750 SCL
-jumper((2, 7), (15, 16), "DCF", bend=0.10)             # IO3 -> DCF77 T
-jumper((8, 8), (17, 12), "BTN", bend=0.10)             # IO10 -> button
+jumper((8, 7), (15, 16), "DCF", bend=0.10)             # IO3 -> DCF77 T
+jumper((2, 8), (17, 12), "BTN", bend=0.12)             # IO10 -> button
+jumper((8, 4), (7, 17), "GND", bend=0.06)              # ESP GND -> GND row (24 AWG)
 
 ax.text(COLS / 2 - 1, 2.4, "Perfboard 5 × 7 cm (24 × 18 holes), component side", ha="center", fontsize=14,
         fontweight="bold")
@@ -157,7 +158,7 @@ def line(txt, size=10, bold=False, color="#111", dy=0.032):
     y -= dy
 line("How to read it", 13, True, dy=0.04)
 line("Thick pale lines: bare wire on the BACK (power buses).")
-line("Thin coloured curves: insulated jumper wires on TOP.")
+line("Thin coloured curves: insulated wires, also on the BACK.")
 line("A jumper may cross a bus; two bare wires never cross.", dy=0.045)
 for net, txt in (("5V", "5 V (from USB-C)"), ("GND", "GND"), ("3V3", "3.3 V (from the ESP32)"),
                  ("DATA", "LED data"), ("SDA", "I²C SDA (IO6)"), ("SCL", "I²C SCL (IO7)"),
@@ -172,8 +173,8 @@ for t, d in sorted(notes):
 y -= 0.015
 line("Notes", 12, True, dy=0.038)
 for txt in (
-    "• ESP32-C3 SuperMini assumed: check its pin labels. Solder it",
-    "   flat: the board sits on 6 mm posts inside the back cover (bay 30 mm).",
+    "• ESP32-C3 SuperMini, chip side up. Its pin labels are on the",
+    "   underside: seen from above, IO5..IO21 are on the LEFT.",
     "• LED data: IO5 → 74AHCT125 gate 4 (4A in, 4Y out) → R1 330 Ω → DIN.",
     "   4OE to GND switches that gate on. Unused gates 1–3:",
     "   their OE and A pins go to 5 V (bare wire), outputs stay free.",

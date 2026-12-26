@@ -15,6 +15,10 @@
 - **Git:** `main` is pushed to the **public** repo https://github.com/branklyvideo/swabian-word-clock (gh account branklyvideo; commits use its no-reply address). The repo uses SHA-1 object IDs. Before the first push, the history was rewritten once to remove personal details. Old copies of `.git` are kept outside the repo (`../word-clock-schwabisch-sha1-git-backup`, `../word-clock-schwabisch-sha256-git-backup`); never push them. An earlier public repo, Brankly-GH/swabian-word-clock, holds an older copy of the history and can be deleted.
 - **Public repo:** keep personal details out of committed files: no home location, travel dates or private email addresses.
 
+## Perfboard correction (2026-12-26)
+
+The first perfboard layout had the SuperMini's pin columns mirrored: its labels are printed on the underside, and it sits chip side up. Seen from above, IO5..IO21 are on the LEFT (column 3) and 5V, GND, 3V3, IO4..IO0 on the RIGHT (column 9). The user's first board was built mirrored (5 V on IO5, GND on IO6, 3.3 V on IO7 while powered); a new board is being built. The guide, `perfboard.png`, the board map sticker and their PDFs now show the corrected layout: 5 V down column 9, 3.3 V from the 3V3 pin down column 10, the ESP's GND by its own insulated wire to the GND row, signals from the left column. The firmware pins are unchanged. If the LEDs stay dark on the new board, suspect IO5 (it saw 5 V) and move the LED data to IO4 (`PIN_LED` in `config.h`).
+
 ## Firmware (written 2026-12-16)
 
 - **Build:** `.venv/Scripts/python firmware/tools/fw.py compile` (arduino-cli in `.tools/arduino-cli/`, core 3.3.8, Adafruit NeoPixel 1.15.5). The app is ~1.3 MB, which is why the flash layout is `min_spiffs` (two 1.9 MB slots, `firmware/wordclock/partitions.csv`).

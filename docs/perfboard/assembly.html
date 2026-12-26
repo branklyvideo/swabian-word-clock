@@ -115,7 +115,8 @@ a{color:var(--acc)}
     <li id="st-1" data-view="front" tabindex="0">
       <h3><b>1</b>Lay out the parts</h3>
       <p>Everything from the parts list on the bench. Solder the SuperMini's two 8-pin headers to it (or put two 8-pin female headers on the perfboard, so a dead board can be swapped).</p>
-      <p>Compare its pin labels with the drawing: USB at the top; 5V, GND, 3V3, IO4, IO3, IO2, IO1, IO0 down the left; IO5, IO6, IO7, IO8, IO9, IO10, IO20, IO21 down the right.</p>
+      <p class="warn">The SuperMini's pin labels are printed on its underside. It sits chip side up, so seen from above the columns are mirrored.</p>
+      <p>Seen from above, USB at the top: IO5, IO6, IO7, IO8, IO9, IO10, IO20, IO21 down the left; 5V, GND, 3V3, IO4, IO3, IO2, IO1, IO0 down the right, as on the drawing.</p>
       <label class="done-row"><input type="checkbox" id="done-1"> Done</label>
     </li>
     <li id="st-2" data-view="front" tabindex="0">
@@ -147,9 +148,10 @@ a{color:var(--acc)}
       <h3><b>5</b>Power buses, solder side</h3>
       <p>Bare tinned wire (0.6 mm), soldered pad to pad along each line. The drawing flips to the solder side, mirrored as you see it with the board turned over. Two bare wires never cross.</p>
       <ul>
-        <li><b>5 V:</b> row 1 across the top; column 24 down to row 10; stubs to J1, J3 and J2 5V, C1 +, and down column 3 to the ESP's 5V pin.</li>
-        <li><b>GND:</b> row 18 across the bottom; column 1 up to row 5 and across to the ESP's GND pin; column 22 from row 3 down, with stubs to J1, J3 and J2 GND and C1 −; short stubs from J5 GND, J6 GND, J4 G, J4 P and SW1 down to row 18.</li>
-        <li><b>3.3 V:</b> from the ESP's 3V3 pin along column 2 down to row 16, along row 16 to column 14, with stubs to J5 VCC, J6 VCC and J4 VDD.</li>
+        <li><b>5 V:</b> row 1 from column 9 to column 24; column 24 down to row 10; stubs to J1, J3 and J2 5V and C1 +; and down column 9 to the ESP's 5V pin (row 4).</li>
+        <li><b>GND:</b> row 18 across the bottom; column 22 from row 3 down, with stubs to J1, J3 and J2 GND and C1 −; short stubs from J5 GND, J6 GND, J4 G, J4 P and SW1 down to row 18.</li>
+        <li><b>ESP's GND:</b> its GND pin (column 9, row 5) to the GND row at column 8, row 18, with a thicker insulated wire (24 AWG): a bare wire there would have to cross the 3.3 V line.</li>
+        <li><b>3.3 V:</b> from the ESP's 3V3 pin (column 9, row 6) one hole right, down column 10 to row 16, and along row 16 from column 3 to column 14, with stubs to J5 VCC, J6 VCC and J4 VDD.</li>
         <li>The wider lines carry the LED current (up to 2.5 A): J1 to J3 and J2 on both 5 V and GND. Use 1 mm wire there, or two strands.</li>
       </ul>
       <label class="done-row"><input type="checkbox" id="done-5"> Done</label>
@@ -167,7 +169,7 @@ a{color:var(--acc)}
       <h3><b>7</b>LED data path</h3>
       <p>Thin insulated wire on the solder side, soldered straight onto the pin pads: the pins fill their holes, so there's no free hole for a wire on top.</p>
       <ul>
-        <li>IO5 (column 9 row 4) to 4A, pin 12.</li>
+        <li>IO5 (column 3 row 4) to 4A, pin 12.</li>
         <li>4Y, pin 11, to R1's left leg; R1's right leg to J2 DATA.</li>
         <li>4OE, pin 13, to the GND line in column 22: this switches gate 4 on.</li>
         <li>Pin 7 (GND) down to the GND row.</li>
@@ -177,10 +179,10 @@ a{color:var(--acc)}
     <li id="st-8" data-view="back" tabindex="0">
       <h3><b>8</b>Sensors, DCF77 and button</h3>
       <ul>
-        <li>IO6 (SDA, column 9 row 5) to J6 SDA, and on to J5 SDA.</li>
-        <li>IO7 (SCL, column 9 row 6) to J6 SCL, and on to J5 SCL.</li>
-        <li>IO3 (column 3 row 8) to J4 T.</li>
-        <li>IO10 (column 9 row 9) to SW1, column 18 row 13.</li>
+        <li>IO6 (SDA, column 3 row 5) to J6 SDA, and on to J5 SDA.</li>
+        <li>IO7 (SCL, column 3 row 6) to J6 SCL, and on to J5 SCL.</li>
+        <li>IO3 (column 9 row 8) to J4 T.</li>
+        <li>IO10 (column 3 row 9) to SW1, column 18 row 13.</li>
       </ul>
       <label class="done-row"><input type="checkbox" id="done-8"> Done</label>
     </li>
@@ -190,7 +192,7 @@ a{color:var(--acc)}
         <li>5V to GND, 3.3V to GND, 5V to 3.3V: no short. (C1 makes the reading climb slowly: that's fine.)</li>
         <li>Beep: IO5 to socket pin 12; socket pin 13 and pin 7 to GND; socket pin 14 and pins 1, 2, 4, 5, 9, 10 to 5V.</li>
         <li>330 Ω from socket pin 11 to J2 DATA.</li>
-        <li>Beep: J5 VCC, J6 VCC and J4 VDD to the ESP's 3V3 pin; J4 P to GND.</li>
+        <li>Beep: the ESP's 5V pin to 5V, its GND pin to GND; J5 VCC, J6 VCC and J4 VDD to the ESP's 3V3 pin; J4 P to GND.</li>
         <li>Beep: IO6 to the SDA pins of J6 and J5; IO7 to their SCL pins; IO3 to J4 T; IO10 to SW1. Press SW1: IO10 to GND.</li>
         <li>No solder bridges between neighbouring ESP pins.</li>
       </ul>
@@ -288,20 +290,22 @@ window.claude?.hot?.snapshot?.(()=>st);
 
 // bare wires on the solder side: [from, to, net, step, heavy]
 const BUS=[
- [[0,0],[19,0],'5V',5],[[19,0],[23,0],'5V',5,1],[[2,0],[2,3],'5V',5],[[23,0],[23,9],'5V',5,1],[[22,4],[23,4],'5V',5,1],
+ [[8,0],[19,0],'5V',5],[[19,0],[23,0],'5V',5,1],[[8,0],[8,3],'5V',5],[[23,0],[23,9],'5V',5,1],[[22,4],[23,4],'5V',5,1],
  [[22,9],[23,9],'5V',5,1],[[22,0],[22,1],'5V',5,1],[[19,0],[19,1],'5V',5,1],
- [[0,17],[23,17],'GND',5],[[0,4],[0,17],'GND',5],[[0,4],[2,4],'GND',5],[[21,2],[21,8],'GND',5,1],[[21,8],[21,17],'GND',5],
+ [[0,17],[23,17],'GND',5],[[21,2],[21,8],'GND',5,1],[[21,8],[21,17],'GND',5],
  [[21,2],[22,2],'GND',5,1],[[21,5],[22,5],'GND',5,1],[[21,8],[22,8],'GND',5,1],[[19,3],[21,3],'GND',5,1],
  [[3,16],[3,17],'GND',5],[[8,16],[8,17],'GND',5],[[14,16],[14,17],'GND',5],[[16,16],[16,17],'GND',5],[[19,14],[19,17],'GND',5],
- [[1,15],[13,15],'3V3',5],[[1,5],[1,15],'3V3',5],[[1,5],[2,5],'3V3',5],[[2,15],[2,16],'3V3',5],[[7,15],[7,16],'3V3',5],[[13,15],[13,16],'3V3',5],
+ [[8,5],[9,5],'3V3',5],[[9,5],[9,15],'3V3',5],[[2,15],[13,15],'3V3',5],[[2,15],[2,16],'3V3',5],[[7,15],[7,16],'3V3',5],[[13,15],[13,16],'3V3',5],
  [[15,0],[15,4],'5V',6],[[11,0],[11,8],'5V',6],[[11,4],[12,4],'5V',6],[[11,5],[12,5],'5V',6],[[11,7],[12,7],'5V',6],[[11,8],[12,8],'5V',6],
  [[16,0],[16,9],'5V',6],[[15,8],[16,8],'5V',6],[[15,9],[16,9],'5V',6]];
 // insulated wires on the solder side: [from, to, net, step, bend, label]
 const JMP=[
- [[8,3],[15,6],'DATA',7,-.18,'LED data'],[[15,7],[17,7],'DATA',7,0,''],[[20,7],[22,7],'DATA',7,0,''],[[15,5],[21,6],'GND',7,.12,''],[[12,10],[12,17],'GND',7,.08,''],
- [[8,4],[10,16],'SDA',8,-.08,'SDA'],[[10,16],[5,16],'SDA',8,-.22,''],[[8,5],[9,16],'SCL',8,-.05,'SCL'],[[9,16],[4,16],'SCL',8,-.36,''],
- [[2,7],[15,16],'DCF',8,.1,'DCF77 T'],[[8,8],[17,12],'BTN',8,.1,'button']];
-const ESP_L=['5V','GND','3V3','IO4','IO3','IO2','IO1','IO0'],ESP_R=['IO5','IO6','IO7','IO8','IO9','IO10','IO20','IO21'];
+ [[2,3],[15,6],'DATA',7,-.12,'LED data'],[[15,7],[17,7],'DATA',7,0,''],[[20,7],[22,7],'DATA',7,0,''],[[15,5],[21,6],'GND',7,.12,''],[[12,10],[12,17],'GND',7,.08,''],
+ [[8,4],[7,17],'GND',5,.06,'ESP GND'],
+ [[2,4],[10,16],'SDA',8,-.1,'SDA'],[[10,16],[5,16],'SDA',8,-.22,''],[[2,5],[9,16],'SCL',8,-.06,'SCL'],[[9,16],[4,16],'SCL',8,-.36,''],
+ [[8,7],[15,16],'DCF',8,.1,'DCF77 T'],[[2,8],[17,12],'BTN',8,.12,'button']];
+// the SuperMini chip side up, as it sits on the board (its labels are printed on the underside, mirrored)
+const ESP_L=['IO5','IO6','IO7','IO8','IO9','IO10','IO20','IO21'],ESP_R=['5V','GND','3V3','IO4','IO3','IO2','IO1','IO0'];
 const IC_L=['1OE','1A','1Y','2OE','2A','2Y','GND'],IC_R=['VCC','4OE','4A','4Y','3OE','3A','3Y'];
 const CONN=[['J1',[[22,1,'5V'],[22,2,'GND']],'r'],['J3',[[22,4,'5V'],[22,5,'GND']],'r'],['J2',[[22,7,'DATA'],[22,8,'GND'],[22,9,'5V']],'r'],
  ['J5',[[2,16,'VCC'],[3,16,'GND'],[4,16,'SCL'],[5,16,'SDA']],'d'],['J6',[[7,16,'VCC'],[8,16,'GND'],[9,16,'SCL'],[10,16,'SDA']],'d'],
@@ -332,7 +336,7 @@ function draw(el=svg,view=st.view,cur=st.cur){
   const w=heavy?.5*U:.3*U;
   wires+=`<g data-s="${step}">${net==='3V3'?ln('#3a2f1f',w+4)+ln(NET[net],w):ln(NET[net],w)}</g>`;  // the white 3.3 V line gets a dark edge
  }
- const busLbl=[[[6,0],'5 V','5V',5],[[6,17],'GND','GND',5],[[6,15],'3.3 V','3V3',5]];
+ const busLbl=[[[13.5,0],'5 V','5V',5],[[6,17],'GND','GND',5],[[6,15],'3.3 V','3V3',5]];
  for(const [p,t,net,step] of busLbl)wires+=`<g data-s="${step}">${txt(X(p[0]),Y(p[1])-.48*U,t,'middle',11,net==='3V3'?'#1d1b18':NET[net],800)}</g>`;
  for(const [a,b,net,step,bend,lab] of JMP){
   const x0=X(a[0]),y0=Y(a[1]),x1=X(b[0]),y1=Y(b[1]),bd=back?-bend:bend,cx=(x0+x1)/2-(y1-y0)*bd,cy=(y0+y1)/2+(x1-x0)*bd;
