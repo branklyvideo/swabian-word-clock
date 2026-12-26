@@ -1,12 +1,57 @@
 # Handoff: Swabian word clock
 
-*Last updated 2026-12-15. Read this first in a new session.*
+*Last updated 2026-12-26. Read this first in a new session.*
+
+## Start here (2026-12-26)
+
+**Where things stand**
+- Firmware: written, PC-tested (`pytest`, 115 tests incl. C++ host tests), on GitHub (`branklyvideo/swabian-word-clock`, `main`, CI green). Not yet run on the finished hardware. Version 0.1.0; v1.0.0 gets released at the cut-off (about 5 days before the flight).
+- Hardware-test build exists: `fw.py compile --hwtest` (LED walk, rows R/G/B, all white, words, corner dots; serial report of I2C, DS3231, BH1750, DCF77 pin, button). Checklist section 0. It ran on the bare ESP32 (COM7 on the user's PC) on 2026-12-25.
+- **The first perfboard was built with the SuperMini's columns mirrored** (my layout error; see "Perfboard correction" below). The user is building **a new perfboard**. All perfboard docs are corrected.
+- LED plate: strips soldered by the user; not yet confirmed working (the first board couldn't drive them).
+- Printed: face, LED plate. To print: `cover.3mf`, `spacers.3mf`, `foot.3mf` (all ready).
+
+**Next task (the user asked for it at the end of the 2026-12-26 session)**
+- **Re-place the parts on the perfboard so the wiring is mostly straight lines and easier to solder**, then regenerate everything that draws the board. Constraints and context:
+  - Board 7 x 5 cm, 24 x 18 holes, mounting holes 66 x 44 mm apart (the cover's posts depend on it; don't change the board size).
+  - Parts: ESP32-C3 SuperMini (pins 6 columns apart; chip side up: IO5..IO21 left, 5V/GND/3V3/IO4..IO0 right, USB to the clock's top), 74AHCT125 (DIP-14, socketed), R1 330 ohm, C1 1000 uF, SW1 6x6 button (optional), J1-J6.
+  - The user uses **screw terminals** for J1-J6; their spacing is still unknown (asked: 2.54, 3.5 or 5.08 mm). Ask first. With screw terminals J1 and J3 can merge (runners clamped together with the USB-C leads), and J2 needs only DATA and GND.
+  - Firmware pins: LED IO5, SDA IO6, SCL IO7, DCF77 IO3, button IO10. They may change freely to simplify routing (`firmware/wordclock/src/app/config.h`); avoid the strapping pins IO2, IO8, IO9. If IO5 turns out damaged (it saw 5 V on the first board), use IO4.
+  - Wiring style the user can solder: bare tinned wire on the solder side for power, thin insulated wire for signals; heavy wire for the LED current path (J1 to the runners).
+  - Files to update together: `docs/perfboard/assembly.html` (BUS/JMP/CONN data, ESP/IC labels, step texts, Connections section), `docs/perfboard/perfboard.py` (PNG), `docs/sticker/perfboard-sticker.html`, `docs/sticker/sticker.html` (terminal list), then their PDFs (Edge headless, see below) and the public page.
+- After that: help the user through the bench checklist (`docs/firmware-bench-checklist.md`), from section 0.
+
+**How PDFs are made**: serve the folder (`python -m http.server 87xx --bind 127.0.0.1`), then
+`"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw --virtual-time-budget=8000 --user-data-dir=<scratch> --print-to-pdf=<out.pdf> <url>`. The pages carry their own print CSS (Letter for guides, 4 x 6 in for stickers). Playwright can preview them (file:// is blocked; use the local server).
+
+**Bench guides and stickers** (all in the repo, linked from the README)
+| What | Source | Print | Page |
+|---|---|---|---|
+| Perfboard guide (steps, drawing, terminal wiring diagrams) | `docs/perfboard/assembly.html` | `assembly.pdf` (5 p.) | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d (public) |
+| LED plate guide | `docs/ledplate/assembly.html` (`plate_data.py`) | `assembly.pdf` (5 p.) | https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT |
+| Cover guide | `docs/cover/assembly.html` (`cover_data.py`) | `assembly.pdf` (4 p.) | https://claude.ai/artifact/D9Hcu1zSprhnHMAf6E1YVs |
+| Service stickers (terminals, service notes) | `docs/sticker/sticker.html` | `sticker.pdf` (4 x 6 in, black only, cut in half) | |
+| Board map stickers (component side, solder side) | `docs/sticker/perfboard-sticker.html` | `perfboard-sticker.pdf` | |
+
+The user has a shipping-label printer (4 x 6 in, black only): stickers must not rely on colour.
+
+**Open questions for the user**
+- Screw terminal spacing (see above).
+- The DS3231 low-battery hint on the setup page (offered, not answered).
+- A 100 nF decoupling cap across the 74AHCT125's pins 14 and 13 (offered, not answered).
+
+**Facts settled in this session** (2026-12-15 to 12-26)
+- LED chain: data enters at the top: row 1 at the top left (DCF77 side), rows snake down, row 12 ends bottom left; the corner dots come last: D4 bottom left, D3, D2, D1 top left (LEDs 231-234).
+- C1 is the bulk capacitor for the LEDs (polarised electrolytic is right); not a decoupling cap.
+- DS3231: holds UTC, keeps time on its CR2032 only during power cuts; set once (phone, internet time or DCF77), has no battery-level register (only the oscillator-stop flag).
+- The setup button is optional (restart, factory reset only).
+- J2's 5 V wire stays unused; the runners feed every row.
 
 ## The project
 
 - **What:** a Swabian-dialect word clock, a gift for the user's mother in Germany.
 - **Deadline:** the handover in Germany, on a fixed date; the user sets it up there in person. The user builds it in the US.
-- **Next session's job: the bench.** The firmware is written (2026-12-16) and merged into `main`, following [`docs/superpowers/plans/2026-12-16-firmware.md`](superpowers/plans/2026-12-16-firmware.md) (design: [`…/specs/2026-12-15-firmware-design.md`](superpowers/specs/2026-12-15-firmware-design.md)). Its logic is tested on the PC; everything that needs hardware is in [`docs/firmware-bench-checklist.md`](firmware-bench-checklist.md), which the user works through as the perfboard and LEDs get built. Help with that, apply the measured/tuned values (Task 16), then release v1.0.0 at the cut-off (about 5 days before the flight).
+- **Next session's job:** see "Start here (2026-12-26)" below.
 - **Specs:**
   - [`docs/2026-12-07-swabian-word-clock-design.md`](2026-12-07-swabian-word-clock-design.md): the original spec, partly stale (see "Stale docs")
   - [`docs/superpowers/specs/2026-12-12-closed-back-and-stand-design.md`](superpowers/specs/2026-12-12-closed-back-and-stand-design.md): the closed back, the foot and two USB-C inputs. Its firmware requirements are in point 9.
