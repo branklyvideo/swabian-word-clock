@@ -118,7 +118,7 @@ a{color:var(--acc)}
     <li id="st-4" data-view="front" tabindex="0">
       <h3><b>4</b>Perfboard onto its posts</h3>
       <ul>
-        <li>Solder side down on the four posts, oriented as on the drawing: the SuperMini's USB towards the top of the clock, the plugs J1, J3 and J2 at the right edge.</li>
+        <li>Solder side down on the four posts, oriented as on the drawing: the SuperMini's USB towards the top of the clock, the screw terminals J1 and J2 at the right edge, J4, J5 and J6 along the bottom.</li>
         <li>Four M2 × 6 self-tapping screws, snug.</li>
       </ul>
       <label class="done-row"><input type="checkbox" id="done-4"> Done</label>
@@ -134,7 +134,7 @@ a{color:var(--acc)}
     <li id="st-6" data-view="front" tabindex="0">
       <h3><b>6</b>Power into J1</h3>
       <ul>
-        <li>One 2-pin plug for J1 takes both boards: both 5 V leads (after their diodes) into its 5 V, both GND leads into its GND. Two wires per contact, or join each pair first with a short splice.</li>
+        <li>J1 is the 5.08 mm screw terminal. Splice the two boards' 5 V leads (after their diodes) into one, and their two GND leads into one. Clamp the 5 V lead into J1's 5V screw and the GND lead into its GND screw, beside the runners' place: in step 7 the runners go into the same two screws.</li>
         <li>The bottom board's leads come over from the LED plate's bottom edge: give them about 20 cm of slack so the cover can lie beside the clock.</li>
       </ul>
       <label class="done-row"><input type="checkbox" id="done-6"> Done</label>
@@ -142,7 +142,7 @@ a{color:var(--acc)}
     <li id="st-7" data-view="front" tabindex="0">
       <h3><b>7</b>Cables to the LED plate</h3>
       <ul>
-        <li>J3: the two runners from the bottom wire holes, 5 V from the left, GND from the right.</li>
+        <li>J1: the two runners from the bottom wire holes, 5 V from the left into J1's 5V screw, GND from the right into its GND screw, each beside the USB-C lead already there. Tighten, then tug each wire.</li>
         <li>J2: data and GND from the wire hole beside row 1 on the left.</li>
         <li>J4: the DCF77 in the top margin. Keep this cable away from the SuperMini and the power wires, T and G twisted together.</li>
         <li>J5: the BH1750 behind the hole in the top wall, near the right.</li>
@@ -162,7 +162,7 @@ a{color:var(--acc)}
     <li id="st-9" data-view="back" tabindex="0">
       <h3><b>9</b>Close the cover</h3>
       <ul>
-        <li>Lay the cover beside the clock, plug in all six plugs, then swing it onto the walls with the keyholes at the top.</li>
+        <li>Lay the cover beside the clock and tug every wire in the five terminals, then swing the cover onto the walls with the keyholes at the top.</li>
         <li>Check that no wire is pinched between the cover and the walls.</li>
         <li>Six countersunk M3 × 8 from outside into the spacers, heads flush. Snug, not tight.</li>
       </ul>
@@ -181,7 +181,7 @@ a{color:var(--acc)}
 
 <script>
 {
-const D=/*DATA*/{"outer":350.0,"spacers":[[60.0,12.5],[290.0,12.5],[60.0,337.5],[290.0,337.5],[62.5,175.0],[287.5,175.0]],"keyholes":[[115.0,19.5],[235.0,19.5]],"key":[8.0,4.5,9.0],"usb":[175.0,295.0,13.0,7.0],"ledge":[163.0,298.2,187.0,301.2],"ledge_holes":[167.0,183.0],"bosses":[[163.0,330.0],[187.0,330.0]],"boss_d":9.0,"perf":[[202.0,243.0],[268.0,243.0],[202.0,287.0],[268.0,287.0]],"post_d":6.0,"row1_hole":[7.75,46.0],"runner_holes":[[7.75,321.0],[342.25,321.0]],"dcf":[128.0,218.0,14.0],"bh1750_x":260.0,"bottom_usb":[175.0,342.0],"plate_usb_holes":[[167.0,342.0],[183.0,342.0]]}/*END*/;
+const D=/*DATA*/{"outer":350.0,"spacers":[[60.0,12.5],[290.0,12.5],[60.0,337.5],[290.0,337.5],[62.5,175.0],[287.5,175.0]],"keyholes":[[115.0,19.5],[235.0,19.5]],"key":[8.0,4.5,9.0],"usb":[175.0,295.0,13.0,7.0],"ledge":[163.0,298.2,187.0,301.2],"ledge_holes":[167.0,183.0],"bosses":[[163.0,330.0],[187.0,330.0]],"boss_d":9.0,"perf":[[202.0,243.0],[268.0,243.0],[202.0,287.0],[268.0,287.0]],"post_d":6.0,"row1_hole":[7.75,46.0],"runner_holes":[[7.75,321.0],[342.25,321.0]],"dcf":[128.0,218.0,14.0],"bh1750_x":260.0,"bottom_usb":[175.0,342.0],"plate_usb_holes":[[167.0,342.0],[183.0,342.0]],"board":{"parts":[["U1","esp",1.45,1.4,8.55,10.5],["U2","dip14",10.4,3.55,17.6,7.45],["C2","ceramic",9.6,4.5,10.4,6.5],["R1","resistor",18.4,5.65,21.6,6.35],["SW1","button",11.8,10.8,14.2,13.2],["C1","elko",17.03,-0.97,20.97,2.97],["J1","terminal",21.6,1.0,24.6,5.0],["J2","terminal",20.8,6.5,23.3,8.5],["J5","terminal",-0.5,14.8,3.5,17.3],["J6","terminal",3.5,14.8,7.5,17.3],["J4","terminal",7.5,14.8,11.5,17.3]],"terminals":{"J1":[23.0,3.0],"J2":[22.0,7.5],"J5":[1.5,16.0],"J6":[5.5,16.0],"J4":[9.5,16.0]}}}/*END*/;
 const C={PWR:'#d7263d',RUN:'#7a1f2b',DATA:'#1e9e3a',DCF:'#a87400',BH:'#1f5fbf',RTC:'#2b9ccf',ACC:'#0f7f8c'};
 const svg=document.getElementById('cover');
 let st={cur:1,view:'front',done:[]};
@@ -193,7 +193,7 @@ const VB='-12 -16 374 384';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OVERVIEW=[1];
 // perfboard hole grid (24 x 18, 2.54 mm) centred on the 70 x 50 board
-const PB=[D.perf[0][0]-2,D.perf[0][1]-3],PX=c=>PB[0]+5.79+2.54*c,PY=r=>PB[1]+3.41+2.54*r;
+const PB=[D.perf[0][0]-2,D.perf[0][1]-3],PX=c=>PB[0]+5.79+2.54*c,PY=r=>PB[1]+3.41+2.54*r,JT=ref=>{const [c,r]=D.board.terminals[ref];return [PX(c),PY(r)]};
 
 function draw(el=svg,view=st.view,cur=st.cur){
  const back=view==='back',X=x=>back?D.outer-x:x,f=n=>(+n).toFixed(2);
@@ -232,24 +232,25 @@ function draw(el=svg,view=st.view,cur=st.cur){
  let s3=rect(D.ledge[0],D.ledge[1]-12,D.ledge[2],D.ledge[1],'#2f6b3a33','#2f6b3a')+T(175,D.ledge[1]-15.5,'back USB-C board','middle',5.5,'#2f6b3a');
  for(const x of D.ledge_holes)s3+=circ(x,D.ledge[1]-6,1.6,'#333','#fff',.4);
  s+=g(3,'i',s3);
- // step 4: perfboard with its parts and plugs
+ // step 4: perfboard with its parts and terminals (from clock/perfboard.py, via cover_data.py)
  let s4=rect(PB[0],PB[1],PB[0]+70,PB[1]+50,'#c8a46a','#8a6d3b');
- s4+=rect(PX(1.45),PY(.6),PX(8.55),PY(11),'#2b2b2b')+rect(PX(3.6),PY(-.2),PX(6.4),PY(.9),'#b0b0b0')+T(PX(5),PY(6),'ESP32','middle',4.5,'#fff');
- s4+=rect(PX(12.35),PY(3.5),PX(14.65),PY(10.5),'#262626')+circ(PX(19),PY(2),2.9,'#24396b');
- const plug=(c0,r0,c1,r1,name,lx,ly,a)=>rect(PX(c0)-1.2,PY(r0)-1.2,PX(c1)+1.2,PY(r1)+1.2,'#f3efe6','#333')+T(lx,ly,name,a,4.6,'#111');
- s4+=plug(22,1,22,2,'J1',PX(22)+3,PY(1.5),'start')+plug(22,4,22,5,'J3',PX(22)+3,PY(4.5),'start')+plug(22,7,22,9,'J2',PX(22)+3,PY(8),'start');
- s4+=plug(2,16,5,16,'J5',PX(3.5),PY(16)+5,'middle')+plug(7,16,10,16,'J6',PX(8.5),PY(16)+5,'middle')+plug(13,16,16,16,'J4',PX(14.5),PY(16)+5,'middle');
+ const KF={esp:'#2b2b2b',dip14:'#262626',resistor:'#d9c27a',elko:'#24396b',ceramic:'#e08a2c',button:'#444',terminal:'#f3efe6'};
+ for(const [ref,kind,c0,r0,c1,r1] of D.board.parts){
+  s4+=kind==='elko'?circ(PX((c0+c1)/2),PY((r0+r1)/2),(c1-c0)*1.27,KF[kind]):rect(PX(c0),PY(r0),PX(c1),PY(r1),KF[kind],kind==='terminal'?'#333':undefined);
+  if(kind==='esp')s4+=rect(PX((c0+c1)/2-1.4),PY(r0-.7),PX((c0+c1)/2+1.4),PY(r0+.4),'#b0b0b0')+T(PX((c0+c1)/2),PY((r0+r1)/2),'ESP32','middle',4.5,'#fff');
+  if(kind==='terminal'){const right=c1>23;s4+=T(right?PX(c1)+1.5:PX((c0+c1)/2),right?PY((r0+r1)/2)+1.6:PY(r1)+4.5,ref,right?'start':'middle',4.6,'#111')}
+ }
  s4+=T(PB[0]+35,PB[1]-4,'perfboard, USB to the top','middle',5,'#6b4f1d');
  s+=g(4,'i',s4);
  // step 5: DS3231 spot
  const rtc=[PB[0]+12,PB[1]-36,PB[0]+50,PB[1]-14];
- s+=g(5,'i',rect(rtc[0],rtc[1],rtc[2],rtc[3],'#2b9ccf22',C.RTC,true)+T((rtc[0]+rtc[2])/2,(rtc[1]+rtc[3])/2,'DS3231 on foam tape','middle',4.8,C.RTC)+cable([PX(8.5),PY(16)],[(rtc[0]+rtc[2])/2,rtc[3]],C.RTC,-.35));
+ s+=g(5,'i',rect(rtc[0],rtc[1],rtc[2],rtc[3],'#2b9ccf22',C.RTC,true)+T((rtc[0]+rtc[2])/2,(rtc[1]+rtc[3])/2,'DS3231 on foam tape','middle',4.8,C.RTC)+cable(JT('J6'),[(rtc[0]+rtc[2])/2,rtc[3]],C.RTC,-.35));
  // step 6: power cables into J1
- const j1=[PX(22),PY(1.5)];
+ const j1=JT('J1');
  s+=g(6,'i',cable(j1,[175,D.ledge[1]-6],C.PWR,.25)+cable(j1,D.bottom_usb,C.PWR,-.15)+T(118,345,'to the bottom board','middle',5,C.PWR));
  // step 7: cables to the plate
- const j3=[PX(22),PY(4.5)],j2=[PX(22),PY(8)],j4=[PX(14.5),PY(16)],j5=[PX(3.5),PY(16)];
- let s7=cable(j3,D.runner_holes[0],C.RUN,.12)+cable(j3,D.runner_holes[1],C.RUN,-.2);
+ const j2=JT('J2'),j4=JT('J4'),j5=JT('J5');
+ let s7=cable(j1,D.runner_holes[0],C.RUN,.12)+cable(j1,D.runner_holes[1],C.RUN,-.2);
  s7+=circ(...D.runner_holes[0],3,'none',C.RUN,1.2)+circ(...D.runner_holes[1],3,'none',C.RUN,1.2)+T(14,D.runner_holes[0][1]-7,'5 V runner','start',5,C.RUN)+T(336,D.runner_holes[1][1]-7,'GND runner','end',5,C.RUN);
  s7+=cable(j2,D.row1_hole,C.DATA,-.15)+circ(...D.row1_hole,3,'none',C.DATA,1.2)+T(14,D.row1_hole[1],'row 1: data and GND','start',5,C.DATA);
  s7+=cable(j4,[(D.dcf[0]+D.dcf[1])/2,D.dcf[2]+6],C.DCF,.18)+rect(D.dcf[0],D.dcf[2]-5,D.dcf[1],D.dcf[2]+5,'#a8740022',C.DCF,true)+T((D.dcf[0]+D.dcf[1])/2,D.dcf[2]+11,'DCF77, on the LED plate','middle',5,C.DCF);

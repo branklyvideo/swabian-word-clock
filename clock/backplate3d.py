@@ -31,7 +31,7 @@ HOLE_GAP = 0.5        # rails keep this far from holes and posts
 # Power runners (full plate only): one 0.5 mm2 wire in a groove along each side channel of the
 # LED side, 5 V on the left and GND on the right. Each row is tapped with one short wire through
 # the wall notch at either end (5 V left, GND right), which also keeps the voltage along a row
-# even. Each groove ends in the bottom wire hole, where the wire from J3 comes up from the bay.
+# even. Each groove ends in the bottom wire hole, where the wire from J1 comes up from the bay.
 RUNNER_X = (5.75, 344.25)   # groove centres: 1 mm lip to the plate edge, clear of the long rows' strip ends
 RUNNER_W, RUNNER_D = 3.0, 1.6
 RUNNER_Y0 = 30.0            # starts above row 1, below the corner-dot boxes

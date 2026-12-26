@@ -127,3 +127,13 @@ def test_service_sticker_matches_board():
     for text in (f"LED data IO{fw['PIN_LED']}", f"SDA IO{fw['PIN_SDA']}", f"SCL IO{fw['PIN_SCL']}",
                  f"DCF77 IO{fw['PIN_DCF']}", f"button IO{fw['PIN_BUTTON']}"):
         assert text in html, text
+
+
+def test_cover_page_board():
+    html = (ROOT / "docs" / "cover" / "assembly.html").read_text(encoding="utf-8")
+    data = json.loads(re.search(r"/\*DATA\*/(.*?)/\*END\*/", html, re.S).group(1))
+    want = {p.ref: [sum(q.hole[0] for q in p.pins) / len(p.pins), sum(q.hole[1] for q in p.pins) / len(p.pins)]
+            for p in PARTS if p.kind == "terminal"}
+    assert data["board"]["terminals"] == want
+    assert "J3" not in data["board"]["terminals"]
+    assert {row[0] for row in data["board"]["parts"]} == {p.ref for p in PARTS}

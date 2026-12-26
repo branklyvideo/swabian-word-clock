@@ -15,6 +15,7 @@ from clock.case3d import USB_C  # noqa: E402
 from clock.cover3d import (BACK_USB, BOSS_D, COVER_POSTS, FOOT_INSERTS, LEDGE_HOLES_X, LEDGE_T, LEDGE_X,  # noqa: E402
                            PERF_HOLES, PERF_POST_D, SOCKET_UP)
 from clock.dims import DEFAULT as d  # noqa: E402
+from clock.perfboard import PARTS as BOARD_PARTS  # noqa: E402
 
 PAGE = Path(__file__).with_name("assembly.html")
 
@@ -35,6 +36,11 @@ def data() -> dict:
         "row1_hole": list(wires[0][:2]), "runner_holes": [list(wires[-2][:2]), list(wires[-1][:2])],
         "dcf": [128.0, 218.0, 14.0], "bh1750_x": 260.0, "bottom_usb": [175.0, 342.0],
         "plate_usb_holes": [list(p) for p in USB_HOLES],
+        # the perfboard's parts (hole units, component side) and the centre of each terminal's pins
+        "board": {"parts": [[p.ref, p.kind, *p.body] for p in BOARD_PARTS],
+                  "terminals": {p.ref: [sum(q.hole[0] for q in p.pins) / len(p.pins),
+                                        sum(q.hole[1] for q in p.pins) / len(p.pins)]
+                                for p in BOARD_PARTS if p.kind == "terminal"}},
     }
 
 

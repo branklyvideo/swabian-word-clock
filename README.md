@@ -167,9 +167,9 @@ last four LEDs of the chain (D4, D3, D2, D1).
      soldering iron away from the PETG.
    - **Each row gets two thin wires:** one from the left runner through the left notch to
      its 5 V pad, one from the right runner through the right notch to its GND pad.
-   - **Both runners** go down through the bottom wire hole on their side to J3 in the bay:
+   - **Both runners** go down through the bottom wire hole on their side to J1 in the bay:
      5 V on the left, GND on the right.
-   - **J2** brings the data plus 5 V and GND to the start of row 1.
+   - **J2** brings the data and GND to the start of row 1.
    - **Corner dots** take 5 V and GND from the nearest row end; every strip end has both
      pads.
 6. Mount each corner-dot LED (a single LED cut from the strip) on the BACK of the plate,
@@ -207,7 +207,7 @@ or `docs/cover/assembly.pdf` to print. `docs/cover/cover_data.py` refreshes its 
   70 x 50 mm board with its holes 66 x 44 mm apart (measured).
 - **DS3231** on foam tape beside the perfboard.
 - **BH1750** glued behind the top-wall hole, with its chip over the hole.
-- **Cables** from the cover to the LED plate with plugs and about 20 cm of slack, so the
+- **Cables** from the cover to the LED plate in screw terminals, with about 20 cm of slack, so the
   cover can lie beside the clock when it's open.
 - **WiFi label.** Stick a label with the clock's WiFi password on the cover.
 

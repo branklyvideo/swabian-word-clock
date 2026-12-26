@@ -120,7 +120,7 @@ def test_zip_tie_slots_go_through():
 
 def test_power_runner_grooves():
     # 5 V runner along the left side channel, GND runner along the right one, pressed into
-    # grooves in the LED side; each groove ends in the bottom wire hole, where J3's wire comes up
+    # grooves in the LED side; each groove ends in the bottom wire hole, where J1's wire comes up
     from clock.backplate3d import RUNNER_D, RUNNER_X
     lay, b = plate_layout(D), backplate_body(D)
     top = D.plate_t
