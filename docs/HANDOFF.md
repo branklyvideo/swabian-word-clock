@@ -2,24 +2,27 @@
 
 *Last updated 2026-12-26. Read this first in a new session.*
 
-## Start here (2026-12-26)
+## Start here (2026-12-26, evening)
 
 **Where things stand**
-- Firmware: written, PC-tested (`pytest`, 115 tests incl. C++ host tests), on GitHub (`branklyvideo/swabian-word-clock`, `main`, CI green). Not yet run on the finished hardware. Version 0.1.0; v1.0.0 gets released at the cut-off (about 5 days before the flight).
+- Firmware: written, PC-tested (`pytest`, 143 tests incl. C++ host tests and the perfboard checks), on GitHub (`branklyvideo/swabian-word-clock`, `main`). Not yet run on the finished hardware. Version 0.1.0; v1.0.0 gets released at the cut-off (about 5 days before the flight).
 - Hardware-test build exists: `fw.py compile --hwtest` (LED walk, rows R/G/B, all white, words, corner dots; serial report of I2C, DS3231, BH1750, DCF77 pin, button). Checklist section 0. It ran on the bare ESP32 (COM7 on the user's PC) on 2026-12-25.
-- **The first perfboard was built with the SuperMini's columns mirrored** (my layout error; see "Perfboard correction" below). The user is building **a new perfboard**. All perfboard docs are corrected.
+- **New perfboard layout (2026-12-26)**, for the new board the user is building: every wire runs straight along a row or column, screw terminals, J1 and J3 merged. Spec `docs/superpowers/specs/2026-12-26-perfboard-relayout-design.md`, plan `docs/superpowers/plans/2026-12-26-perfboard-relayout.md`. **The user hasn't seen the new drawing yet** (they were away and said "just do all"): show `docs/perfboard/perfboard.png` first and ask whether it suits them before they solder.
 - LED plate: strips soldered by the user; not yet confirmed working (the first board couldn't drive them).
 - Printed: face, LED plate. To print: `cover.3mf`, `spacers.3mf`, `foot.3mf` (all ready).
 
-**Next task (the user asked for it at the end of the 2026-12-26 session)**
-- **Re-place the parts on the perfboard so the wiring is mostly straight lines and easier to solder**, then regenerate everything that draws the board. Constraints and context:
-  - Board 7 x 5 cm, 24 x 18 holes, mounting holes 66 x 44 mm apart (the cover's posts depend on it; don't change the board size).
-  - Parts: ESP32-C3 SuperMini (pins 6 columns apart; chip side up: IO5..IO21 left, 5V/GND/3V3/IO4..IO0 right, USB to the clock's top), 74AHCT125 (DIP-14, socketed), R1 330 ohm, C1 1000 uF, SW1 6x6 button (optional), J1-J6.
-  - The user uses **screw terminals** for J1-J6; their spacing is still unknown (asked: 2.54, 3.5 or 5.08 mm). Ask first. With screw terminals J1 and J3 can merge (runners clamped together with the USB-C leads), and J2 needs only DATA and GND.
-  - Firmware pins: LED IO5, SDA IO6, SCL IO7, DCF77 IO3, button IO10. They may change freely to simplify routing (`firmware/wordclock/src/app/config.h`); avoid the strapping pins IO2, IO8, IO9. If IO5 turns out damaged (it saw 5 V on the first board), use IO4.
-  - Wiring style the user can solder: bare tinned wire on the solder side for power, thin insulated wire for signals; heavy wire for the LED current path (J1 to the runners).
-  - Files to update together: `docs/perfboard/assembly.html` (BUS/JMP/CONN data, ESP/IC labels, step texts, Connections section), `docs/perfboard/perfboard.py` (PNG), `docs/sticker/perfboard-sticker.html`, `docs/sticker/sticker.html` (terminal list), then their PDFs (Edge headless, see below) and the public page.
-- After that: help the user through the bench checklist (`docs/firmware-bench-checklist.md`), from section 0.
+**The new board in short**
+- One model, `clock/perfboard.py`, holds every part, pin and wire; `clock/perfboard_check.py` checks the wiring rules (straight wires, at most one bend per insulated wire, no bare wires crossing, every net connected, no part overlapping a mounting hole). `tests/test_perfboard.py` ties it to `config.h`, the guide, the stickers and the cover guide.
+  - `python -m clock.perfboard describe`: the board, 1-based as in the guide.
+  - `python -m clock.perfboard write`: rewrites the board data in the guide and the board-map sticker; `docs/cover/cover_data.py` does the cover guide; `docs/perfboard/perfboard.py` draws the PNG.
+- **Pins changed:** LED data **IO4** (was IO5, which saw 5 V on the first board), SDA IO6, SCL IO7, DCF77 **IO0** (was IO3), button **IO1** (was IO10). The DCF77 injection test pin is now IO3 (jumper IO3 to IO0).
+- **Terminals:** J1 5.08 mm (5V, GND): the spliced USB-C leads and the runners, two wires per screw. J2 2.54 mm (DATA, GND). J4, J5, J6 2.54 mm, 4 pins each, along the bottom. J3 is gone.
+- The 74AHCT125 lies sideways, notch towards the SuperMini; gate 1 drives the LEDs. C2 100 nF (optional) sits across its VCC and 1OE (GND).
+- One insulated 3.3 V wire to J5 hops over the ESP's GND line (dashed ring on the drawings); two I²C terminals fed from one side can't avoid one crossing.
+
+**Next task**
+- Show the user the new drawing and get their OK (or changes: edit `clock/perfboard.py`, run the tests, then `write`, `cover_data.py`, `perfboard.py` and the PDFs).
+- Then help the user through the bench checklist (`docs/firmware-bench-checklist.md`), from section 0. Flash the `--hwtest` build first (it was the last one built).
 
 **How PDFs are made**: serve the folder (`python -m http.server 87xx --bind 127.0.0.1`), then
 `"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw --virtual-time-budget=8000 --user-data-dir=<scratch> --print-to-pdf=<out.pdf> <url>`. The pages carry their own print CSS (Letter for guides, 4 x 6 in for stickers). Playwright can preview them (file:// is blocked; use the local server).
@@ -27,7 +30,7 @@
 **Bench guides and stickers** (all in the repo, linked from the README)
 | What | Source | Print | Page |
 |---|---|---|---|
-| Perfboard guide (steps, drawing, terminal wiring diagrams) | `docs/perfboard/assembly.html` | `assembly.pdf` (5 p.) | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d (public) |
+| Perfboard guide (steps, drawing, terminal wiring diagrams) | `docs/perfboard/assembly.html` (`python -m clock.perfboard write`) | `assembly.pdf` (6 p.) | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d (public) |
 | LED plate guide | `docs/ledplate/assembly.html` (`plate_data.py`) | `assembly.pdf` (5 p.) | https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT |
 | Cover guide | `docs/cover/assembly.html` (`cover_data.py`) | `assembly.pdf` (4 p.) | https://claude.ai/artifact/D9Hcu1zSprhnHMAf6E1YVs |
 | Service stickers (terminals, service notes) | `docs/sticker/sticker.html` | `sticker.pdf` (4 x 6 in, black only, cut in half) | |
@@ -36,22 +39,22 @@
 The user has a shipping-label printer (4 x 6 in, black only): stickers must not rely on colour.
 
 **Open questions for the user**
-- Screw terminal spacing (see above).
+- Does the new board layout suit them (they haven't seen it yet)?
 - The DS3231 low-battery hint on the setup page (offered, not answered).
-- A 100 nF decoupling cap across the 74AHCT125's pins 14 and 13 (offered, not answered).
 
 **Facts settled in this session** (2026-12-15 to 12-26)
 - LED chain: data enters at the top: row 1 at the top left (DCF77 side), rows snake down, row 12 ends bottom left; the corner dots come last: D4 bottom left, D3, D2, D1 top left (LEDs 231-234).
 - C1 is the bulk capacitor for the LEDs (polarised electrolytic is right); not a decoupling cap.
 - DS3231: holds UTC, keeps time on its CR2032 only during power cuts; set once (phone, internet time or DCF77), has no battery-level register (only the oscillator-stop flag).
 - The setup button is optional (restart, factory reset only).
-- J2's 5 V wire stays unused; the runners feed every row.
+- J2 carries only DATA and GND; the runners feed every row.
+- The user has screw terminals in both 2.54 mm and 5.08 mm (3.5 mm doesn't fit perfboard).
 
 ## The project
 
 - **What:** a Swabian-dialect word clock, a gift for the user's mother in Germany.
 - **Deadline:** the handover in Germany, on a fixed date; the user sets it up there in person. The user builds it in the US.
-- **Next session's job:** see "Start here (2026-12-26)" below.
+- **Next session's job:** see "Start here" above.
 - **Specs:**
   - [`docs/2026-12-07-swabian-word-clock-design.md`](2026-12-07-swabian-word-clock-design.md): the original spec, partly stale (see "Stale docs")
   - [`docs/superpowers/specs/2026-12-12-closed-back-and-stand-design.md`](superpowers/specs/2026-12-12-closed-back-and-stand-design.md): the closed back, the foot and two USB-C inputs. Its firmware requirements are in point 9.
@@ -62,7 +65,7 @@ The user has a shipping-label printer (4 x 6 in, black only): stickers must not 
 
 ## Perfboard correction (2026-12-26)
 
-The first perfboard layout had the SuperMini's pin columns mirrored: its labels are printed on the underside, and it sits chip side up. Seen from above, IO5..IO21 are on the LEFT (column 3) and 5V, GND, 3V3, IO4..IO0 on the RIGHT (column 9). The user's first board was built mirrored (5 V on IO5, GND on IO6, 3.3 V on IO7 while powered); a new board is being built. The guide, `perfboard.png`, the board map sticker and their PDFs now show the corrected layout: 5 V down column 9, 3.3 V from the 3V3 pin down column 10, the ESP's GND by its own insulated wire to the GND row, signals from the left column. The firmware pins are unchanged. If the LEDs stay dark on the new board, suspect IO5 (it saw 5 V) and move the LED data to IO4 (`PIN_LED` in `config.h`).
+The first perfboard layout had the SuperMini's pin columns mirrored: its labels are printed on the underside, and it sits chip side up. Seen from above, IO5..IO21 are on the LEFT (column 3) and 5V, GND, 3V3, IO4..IO0 on the RIGHT (column 9). The user's first board was built mirrored (5 V on IO5, GND on IO6, 3.3 V on IO7 while powered); a new board is being built. The guide, `perfboard.png`, the board map sticker and their PDFs now show the corrected layout: 5 V down column 9, 3.3 V from the 3V3 pin down column 10, the ESP's GND by its own insulated wire to the GND row, signals from the left column. Superseded the same day by the straight-wire layout (see "Start here"), which no longer uses IO5.
 
 ## Firmware (written 2026-12-16)
 
@@ -87,7 +90,7 @@ The first perfboard layout had the SuperMini's pin columns mirrored: its labels 
 | https://claude.ai/artifact/SdjRo8jsweNAj4pLpxYKAZ | **3D: old vs new case**, from the real print geometry: standing/hanging, see inside, lit letters. Sources are in `docs/experiments/render3d/`. |
 | https://claude.ai/artifact/PTRoDBDJFNJEZxDM4DFZeR | **Wiring options.** The left panel is a single power line on one side; the right panel feeds both ends. **The final choice is neither exactly:** see "Power wiring" below. Source: `docs/experiments/render3d/wiring.html`. |
 | https://claude.ai/artifact/KUgqvMKUu6s7yyo4iyJReF | Measuring sheet for the USB-C board. Done. |
-| https://claude.ai/artifact/D9Hcu1zSprhnHMAf6E1YVs | **Cover assembly**: 10 steps (print and check, diodes, back USB-C board, perfboard with USB to the top and J1-J3 at the right, DS3231 spot above the perfboard, J1 power from both boards, cables to the plate, label, closing, hanging or standing). Source: `docs/cover/assembly.html`; `docs/cover/cover_data.py` refreshes its data. |
+| https://claude.ai/artifact/D9Hcu1zSprhnHMAf6E1YVs | **Cover assembly**: 10 steps (print and check, diodes, back USB-C board, perfboard with USB to the top and J1, J2 at the right, DS3231 spot above the perfboard, J1 power from both boards, cables to the plate, label, closing, hanging or standing). Source: `docs/cover/assembly.html`; `docs/cover/cover_data.py` refreshes its data. |
 | https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT | **LED plate assembly**: 11 steps (cut list, leads, data jumpers, runners and taps, corner dots, first light, seal, mounting) with a plate drawing from the generator's data. Source: `docs/ledplate/assembly.html`; `docs/ledplate/plate_data.py` refreshes its data. J2's 5 V wire stays unused there: the runners feed every row. |
 | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d | **Perfboard assembly**: 12 steps with a drawing that highlights each step and flips to the solder side. All wiring goes on the solder side (the header pins fill their holes). Source: `docs/perfboard/assembly.html`. The setup button is optional (restart and factory reset only). |
 
@@ -162,23 +165,23 @@ Python generator in `clock/`, venv in `.venv` (Windows, Python 3.12).
   - **two power runners** (AWG 18; the user's wire has a 1 mm copper core) lie in grooves along the side channels on the LED side of the plate: **5 V on the left, GND on the right**
   - each row is tapped with one thin wire per side through the wall notch, which keeps the voltage along every row even
   - only data runs between rows
-  - both runners go down through the bottom wire holes to J3
+  - both runners go down through the bottom wire holes to J1 (two wires per screw with the USB-C leads)
 - **USB-C:** two **"lonely binary"** boards (24.2 × 19.2 mm, holes 16 mm apart, 5.0 mm behind the socket front, 4.8 mm from the board's underside to the socket top).
   - **Bottom board:** flat on the back of the LED plate, M3 × 8 + nuts at (167, 342) and (183, 342). Its socket sits in the bottom-wall opening, centred at x 175. It's used for hanging.
   - **Back board:** on a ledge in the cover, with its socket centred 55 mm above the bottom edge. It's used for standing.
   - **Diodes:** each board feeds the 5 V bus through its own 1N5822, so both can be plugged in at once.
   - The firmware caps the LEDs at 2.5 A.
 - **Electronics placement:**
-  - **Perfboard** (`docs/perfboard/perfboard.png`): an **ESP32-C3 SuperMini** (confirmed) with the 74AHCT125, the setup button and connectors J1–J6, on 4 posts inside the cover.
+  - **Perfboard** (`docs/perfboard/perfboard.png`): an **ESP32-C3 SuperMini** (confirmed) with the 74AHCT125, the setup button and screw terminals J1, J2, J4, J5, J6, on 4 posts inside the cover.
   - **DS3231:** foam tape on the cover.
   - **BH1750:** glued behind the Ø6 hole in the **top** wall (x 260).
   - **DCF77:** the DCF-1060N-03A on zip ties in the top margin of the LED plate.
-  - **Cables:** plugs, with about 20 cm of slack.
+  - **Cables:** in screw terminals, with about 20 cm of slack.
 - **Pins:**
-  - LED data **IO5**, then 74AHCT125 gate 4, then 330 Ω, then DIN
+  - LED data **IO4**, then 74AHCT125 gate 1, then 330 Ω, then DIN (changed 2026-12-26 with the new layout)
   - I²C on **IO6 (SDA) / IO7 (SCL)**
-  - DCF77 T on **IO3**
-  - button on **IO10**
+  - DCF77 T on **IO0**
+  - button on **IO1**
   - DS3231, BH1750 and DCF77 run on 3.3 V; the strips and the 74AHCT125 on 5 V
 
 ## Hardware still to buy or check
@@ -218,7 +221,7 @@ Python generator in `clock/`, venv in `.venv` (Windows, Python 3.12).
   - fall back to the DS3231
   - It can't be received in the US. Test it with an emulator (a second ESP32 driving a wire loop) or in Germany.
 - **Birthday:** the greeting lights rose (the date is a setting).
-- **Setup button (IO10):** a backup only, reachable with the cover off.
+- **Setup button (IO1):** a backup only, reachable with the cover off.
 - **Updates:** OTA.
 
 ## Other open items
@@ -235,6 +238,7 @@ Python generator in `clock/`, venv in `.venv` (Windows, Python 3.12).
 
 - The original spec still calls the LED strip **SK6812 RGBW**. It is **WS2812B RGB** (the README is fixed). For WLED: type WS281x, GRB.
 - The original spec predates the closed back, the PETG change, the spacers and the runners. The 2026-12-12 spec and this file are current.
+- The firmware spec (2026-12-15) and plan list the old pins (LED IO5, DCF77 IO3, button IO10) and plugs J1–J6. `config.h` and this file are current.
 
 ## How the user works
 
