@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Word clock perfboard stickers</title>
-<meta name="claude:search" content="Two black-and-white stickers for a 4 x 6 inch shipping label: a map of a word clock's control board seen from the component side, with every connector J1 to J6 and its pins named, and the solder side mirrored with all its wiring, for repairs. Like a printed circuit board silkscreen for a hand-wired perfboard.">
+<meta name="claude:search" content="Two black-and-white stickers for a 4 x 6 inch shipping label: a map of a word clock's control board seen from the component side, with every screw terminal (J1, J2, J4, J5, J6) and its pins named, and the solder side mirrored with all its wiring, for repairs. Like a printed circuit board silkscreen for a hand-wired perfboard.">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;margin:0}
@@ -31,83 +31,80 @@ svg{display:block;width:100%;flex:1 1 auto;min-height:0}
   <div class="st">
     <h1>Control board · solder side <small>mirrored, as seen with the board turned over</small></h1>
     <svg id="back" role="img" aria-label="Solder side of the control board"></svg>
-    <div class="key">thick solid = 5 V · thick hollow = GND · thick dashed = 3.3 V · thin = signal wires, labelled</div>
+    <div class="key">thick solid = 5 V · thick hollow = GND · thick dashed = 3.3 V · thin = insulated wires · dashed ring = an insulated wire hops over a bare one</div>
   </div>
 </div>
 <script>
 {
-// the same layout as docs/perfboard/assembly.html (hole grid columns 0-23, rows 0-17, component side)
-// corrected 2026-12-26: the SuperMini sits chip side up, so 5V/GND/3V3 are on its right
-const BUS=[
- [[8,0],[19,0],'5V'],[[19,0],[23,0],'5V',1],[[8,0],[8,3],'5V'],[[23,0],[23,9],'5V',1],[[22,4],[23,4],'5V',1],
- [[22,9],[23,9],'5V',1],[[22,0],[22,1],'5V',1],[[19,0],[19,1],'5V',1],
- [[0,17],[23,17],'GND'],[[21,2],[21,8],'GND',1],[[21,8],[21,17],'GND'],
- [[21,2],[22,2],'GND',1],[[21,5],[22,5],'GND',1],[[21,8],[22,8],'GND',1],[[19,3],[21,3],'GND',1],
- [[3,16],[3,17],'GND'],[[8,16],[8,17],'GND'],[[14,16],[14,17],'GND'],[[16,16],[16,17],'GND'],[[19,14],[19,17],'GND'],
- [[8,5],[9,5],'3V3'],[[9,5],[9,15],'3V3'],[[2,15],[13,15],'3V3'],[[2,15],[2,16],'3V3'],[[7,15],[7,16],'3V3'],[[13,15],[13,16],'3V3'],
- [[15,0],[15,4],'5V'],[[11,0],[11,8],'5V'],[[11,4],[12,4],'5V'],[[11,5],[12,5],'5V'],[[11,7],[12,7],'5V'],[[11,8],[12,8],'5V'],
- [[16,0],[16,9],'5V'],[[15,8],[16,8],'5V'],[[15,9],[16,9],'5V']];
-const JMP=[
- [[2,3],[15,6],-.12,'LED data'],[[15,7],[17,7],0,''],[[20,7],[22,7],0,''],[[15,5],[21,6],.12,''],[[12,10],[12,17],.08,''],
- [[8,4],[7,17],.06,''],
- [[2,4],[10,16],-.1,'SDA'],[[10,16],[5,16],-.22,''],[[2,5],[9,16],-.06,'SCL'],[[9,16],[4,16],-.36,''],
- [[8,7],[15,16],.1,'DCF77 T'],[[2,8],[17,12],.12,'button']];
-const ESP_L=['IO5','IO6','IO7','IO8','IO9','IO10','IO20','IO21'],ESP_R=['5V','GND','3V3','IO4','IO3','IO2','IO1','IO0'];  // chip side up
-const IC_L=['1OE','1A','1Y','2OE','2A','2Y','GND'],IC_R=['VCC','4OE','4A','4Y','3OE','3A','3Y'];
-const CONN=[['J1','power in',[[22,1,'5V'],[22,2,'GND']],'r'],['J3','runners',[[22,4,'5V'],[22,5,'GND']],'r'],['J2','LED data',[[22,7,'DATA'],[22,8,'GND'],[22,9,'5V']],'r'],
- ['J5','BH1750',[[2,16,'VCC'],[3,16,'GND'],[4,16,'SCL'],[5,16,'SDA']],'d'],['J6','DS3231',[[7,16,'VCC'],[8,16,'GND'],[9,16,'SCL'],[10,16,'SDA']],'d'],
- ['J4','DCF77',[[13,16,'VDD'],[14,16,'G'],[15,16,'T'],[16,16,'P']],'d']];
+// the board, from clock/perfboard.py (python -m clock.perfboard write): parts with their pins, wires, crossings.
+// Hole grid columns 0-23, rows 0-17, component side. Black only: 4 x 6 in shipping labels.
+const B=/*BOARD*/{"parts":[{"ref":"U1","kind":"esp","body":[1.45,1.4,8.55,10.5],"step":3,"entry":null,"pins":[[2,3,"IO5",null,"r"],[2,4,"IO6","SDA","r"],[2,5,"IO7","SCL","r"],[2,6,"IO8",null,"r"],[2,7,"IO9",null,"r"],[2,8,"IO10",null,"r"],[2,9,"IO20",null,"r"],[2,10,"IO21",null,"r"],[8,3,"5V","5V","l"],[8,4,"GND","GND","l"],[8,5,"3V3","3V3","l"],[8,6,"IO4","LED","l"],[8,7,"IO3",null,"l"],[8,8,"IO2",null,"l"],[8,9,"IO1","BTN","l"],[8,10,"IO0","DCF","l"]]},{"ref":"U2","kind":"dip14","body":[10.4,3.55,17.6,7.45],"step":2,"entry":null,"pins":[[11,7,"1 1OE","GND","d"],[12,7,"2 1A","LED","d"],[13,7,"3 1Y","LEDY","d"],[14,7,"4 2OE","GND","d"],[15,7,"5 2A","GND","d"],[16,7,"6 2Y",null,"d"],[17,7,"7 GND","GND","d"],[17,4,"8 3Y",null,"u"],[16,4,"9 3A","5V","u"],[15,4,"10 3OE","5V","u"],[14,4,"11 4Y",null,"u"],[13,4,"12 4A","5V","u"],[12,4,"13 4OE","5V","u"],[11,4,"14 VCC","5V","u"]]},{"ref":"C2","kind":"ceramic","body":[9.6,4.5,10.4,6.5],"step":2,"entry":null,"pins":[[10,4,"","5V","l"],[10,7,"","GND","l"]]},{"ref":"R1","kind":"resistor","body":[18.4,5.65,21.6,6.35],"step":2,"entry":null,"pins":[[18,6,"","LEDY","u"],[22,6,"","DATA","u"]]},{"ref":"SW1","kind":"button","body":[11.8,10.8,14.2,13.2],"step":2,"entry":null,"pins":[[12,11,"","BTN","u"],[14,11,"",null,"u"],[12,13,"",null,"u"],[14,13,"","GND","u"]]},{"ref":"C1","kind":"elko","body":[17.03,-0.97,20.97,2.97],"step":4,"entry":null,"pins":[[19,0,"+","5V","l"],[19,2,"−","GND","l"]]},{"ref":"J1","kind":"terminal","body":[21.6,1.0,24.6,5.0],"step":4,"entry":"r","pins":[[23,2,"5V","5V","r"],[23,4,"GND","GND","r"]]},{"ref":"J2","kind":"terminal","body":[20.8,6.5,23.3,8.5],"step":4,"entry":"r","pins":[[22,7,"DATA","DATA","r"],[22,8,"GND","GND","r"]]},{"ref":"J5","kind":"terminal","body":[-0.5,14.8,3.5,17.3],"step":4,"entry":"d","pins":[[0,16,"SDA","SDA","d"],[1,16,"SCL","SCL","d"],[2,16,"GND","GND","d"],[3,16,"VCC","3V3","d"]]},{"ref":"J6","kind":"terminal","body":[3.5,14.8,7.5,17.3],"step":4,"entry":"d","pins":[[4,16,"SCL","SCL","d"],[5,16,"SDA","SDA","d"],[6,16,"GND","GND","d"],[7,16,"VCC","3V3","d"]]},{"ref":"J4","kind":"terminal","body":[7.5,14.8,11.5,17.3],"step":4,"entry":"d","pins":[[8,16,"VDD","3V3","d"],[9,16,"G","GND","d"],[10,16,"T","DCF","d"],[11,16,"P","GND","d"]]}],"wires":[{"pts":[[8,0],[23,0]],"net":"5V","bare":true,"step":5,"label":"5 V"},{"pts":[[8,0],[8,3]],"net":"5V","bare":true,"step":5,"label":""},{"pts":[[23,0],[23,2]],"net":"5V","bare":true,"step":5,"label":""},{"pts":[[2,17],[23,17]],"net":"GND","bare":true,"step":5,"label":"GND"},{"pts":[[23,4],[23,17]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[10,8],[23,8]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[19,2],[19,8]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[8,4],[6,4],[6,17]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[2,16],[2,17]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[9,16],[9,17]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[11,16],[11,17]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[14,13],[14,17]],"net":"GND","bare":true,"step":5,"label":""},{"pts":[[8,5],[7,5],[7,16],[8,16]],"net":"3V3","bare":true,"step":5,"label":"3.3 V"},{"pts":[[7,15],[3,15],[3,16]],"net":"3V3","bare":false,"step":5,"label":"3.3 V to J5"},{"pts":[[11,0],[11,4]],"net":"5V","bare":true,"step":6,"label":""},{"pts":[[10,4],[13,4]],"net":"5V","bare":true,"step":6,"label":""},{"pts":[[15,0],[15,4],[16,4]],"net":"5V","bare":true,"step":6,"label":""},{"pts":[[10,7],[10,8]],"net":"GND","bare":true,"step":6,"label":""},{"pts":[[11,7],[11,8]],"net":"GND","bare":true,"step":6,"label":""},{"pts":[[14,7],[14,8]],"net":"GND","bare":true,"step":6,"label":""},{"pts":[[15,7],[15,8]],"net":"GND","bare":true,"step":6,"label":""},{"pts":[[17,7],[17,8]],"net":"GND","bare":true,"step":6,"label":""},{"pts":[[8,6],[12,6],[12,7]],"net":"LED","bare":false,"step":7,"label":"LED data"},{"pts":[[13,7],[13,6],[18,6]],"net":"LEDY","bare":false,"step":7,"label":""},{"pts":[[22,6],[22,7]],"net":"DATA","bare":false,"step":7,"label":""},{"pts":[[2,4],[5,4],[5,16]],"net":"SDA","bare":false,"step":8,"label":"SDA"},{"pts":[[2,5],[4,5],[4,16]],"net":"SCL","bare":false,"step":8,"label":"SCL"},{"pts":[[2,4],[0,4],[0,16]],"net":"SDA","bare":false,"step":8,"label":""},{"pts":[[2,5],[1,5],[1,16]],"net":"SCL","bare":false,"step":8,"label":""},{"pts":[[8,10],[10,10],[10,16]],"net":"DCF","bare":false,"step":8,"label":"DCF77 T"},{"pts":[[8,9],[12,9],[12,11]],"net":"BTN","bare":false,"step":8,"label":"button"}],"crossings":[[6,15]],"pins":{"PIN_SDA":6,"PIN_SCL":7,"PIN_LED":4,"PIN_BUTTON":1,"PIN_DCF":0}}/*END*/;
+const WHAT={J1:'power',J2:'LED data',J4:'DCF77',J5:'BH1750',J6:'DS3231'};
 const U=10,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function draw(el,back){
  const X=c=>(back?23-c:c)*U,Y=r=>r*U,f=n=>(+n).toFixed(1);
  const side=s=>back?({r:'l',l:'r'}[s]||s):s;
  const T=(x,y,t,a,sz,w,fill)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${a}" dominant-baseline="middle" font-size="${sz}" font-weight="${w||700}" fill="${fill||'#000'}" stroke="#fff" stroke-width="1.6" paint-order="stroke">${esc(t)}</text>`;
- const lab=(c,r,t,s,sz)=>{s=side(s);if(s==='d'){const x=X(c),y=Y(r)+4.4;return T(x,y,t,'start',sz||5.6).replace('<text ',`<text transform="rotate(90 ${f(x)} ${f(y)})" `)}const o={r:[4.2,0,'start'],l:[-4.2,0,'end']}[s];return T(X(c)+o[0],Y(r)+o[1],t,o[2],sz||5.6)};
+ const lab=(c,r,t,s,sz)=>{s=side(s);if(s==='d'){const x=X(c),y=Y(r)+4.4;return T(x,y,t,'start',sz||5.6).replace('<text ',`<text transform="rotate(90 ${f(x)} ${f(y)})" `)}
+  if(s==='u')return T(X(c),Y(r)-4.6,t,'middle',sz||5.6);const o={r:[4.2,0,'start'],l:[-4.2,0,'end']}[s];return T(X(c)+o[0],Y(r)+o[1],t,o[2],sz||5.6)};
  const pad=(c,r)=>`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r="2.3" fill="#fff" stroke="#000" stroke-width=".9"/>`;
- const box=(c0,r0,c1,r1,sw,inner,dash)=>{const x0=Math.min(X(c0),X(c1)),x1=Math.max(X(c0),X(c1));return`<rect x="${f(x0)}" y="${f(Y(r0))}" width="${f(x1-x0)}" height="${f(Y(r1)-Y(r0))}" rx="2.5" fill="#fff" stroke="#000" stroke-width="${sw}"${dash?' stroke-dasharray="3 2"':''}/>${inner||''}`};
- const ghost=back;
+ const ghost=back,sw=ghost?.6:1.3;
+ const box=(b,inner,rx)=>{const x0=Math.min(X(b[0]),X(b[2])),x1=Math.max(X(b[0]),X(b[2]));return`<rect x="${f(x0)}" y="${f(Y(b[1]))}" width="${f(x1-x0)}" height="${f(Y(b[3])-Y(b[1]))}" rx="${rx??2.5}" fill="#fff" stroke="#000" stroke-width="${sw}"${ghost?' stroke-dasharray="3 2"':''}/>${inner||''}`};
+ const mid=b=>[(X(b[0])+X(b[2]))/2,(Y(b[1])+Y(b[3]))/2];
  let s=`<rect x="${f(Math.min(X(-2.28),X(25.28)))}" y="${f(Y(-1.34))}" width="${f(27.56*U)}" height="${f(19.68*U)}" rx="5" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
  for(const [c,r] of [[-1.49,-.16],[24.49,-.16],[-1.49,17.16],[24.49,17.16]])s+=`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r="4.3" fill="none" stroke="#000" stroke-width="1.2"/>`;
  for(let c=0;c<24;c++)for(let r=0;r<18;r++)s+=`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r=".9" fill="#888"/>`;
  // parts
  let parts='';
- const sw=ghost?.6:1.3;
- const ex=(X(1.45)+X(8.55))/2;
- parts+=box(1.45,.6,8.55,11,sw,`<rect x="${f(ex-14)}" y="${f(Y(-.3))}" width="28" height="12" fill="#fff" stroke="#000" stroke-width="${sw}"/>`+T(ex,Y(.35),'USB','middle',5)+
-  (ghost?'':T(ex,Y(1.75),'ESP32-C3 SuperMini','middle',5.4,800))+
-  ESP_L.map((t,i)=>pad(2,3+i)+lab(2,3+i,t,'r',5.2)).join('')+ESP_R.map((t,i)=>pad(8,3+i)+lab(8,3+i,t,'l',5.2)).join(''),ghost);
- const ix=(X(12.35)+X(14.65))/2;
- parts+=box(12.35,3.5,14.65,10.5,sw,`<path d="M${f(ix-4)} ${f(Y(3.5))}a4 4 0 0 0 8 0" fill="#fff" stroke="#000" stroke-width="${sw}"/>`+
-  (ghost?'':T(ix,Y(7),'74AHCT','middle',4.6,800)+T(ix,Y(7.6),'125','middle',4.6,800))+
-  IC_L.map((t,i)=>pad(12,4+i)+lab(12,4+i,`${i+1} ${t}`,'l',4.6)).join('')+IC_R.map((t,i)=>pad(15,4+i)+lab(15,4+i,`${t} ${14-i}`,'r',4.6)).join(''),ghost);
- parts+=box(17.4,6.75,19.6,7.25,sw,'',ghost)+pad(17,7)+pad(20,7)+T((X(17)+X(20))/2,Y(6.2),'R1 330 Ω','middle',5);
- parts+=box(16.6,11.6,19.4,14.4,sw,[[17,12],[19,12],[17,14],[19,14]].map(([c,r])=>pad(c,r)).join('')+T(X(18),Y(13),'SW1','middle',6,800),ghost);
- parts+=`<circle cx="${f(X(19))}" cy="${f(Y(2))}" r="11.5" fill="#fff" stroke="#000" stroke-width="${sw}"${ghost?' stroke-dasharray="3 2"':''}/>`+pad(19,1)+pad(19,3)+lab(19,1,'+','l',9)+lab(19,3,'−','l',9)+T(X(19)+(back?-7:7),Y(2),'C1','middle',5.5,800);
- for(const [name,what,pins,sd] of CONN){
-  const cs=pins.map(p=>p[0]),rs=pins.map(p=>p[1]),x0=Math.min(...cs.map(X)),x1=Math.max(...cs.map(X)),y0=Y(Math.min(...rs)),y1=Y(Math.max(...rs));
-  parts+=`<rect x="${f(x0-4.5)}" y="${f(y0-4.5)}" width="${f(x1-x0+9)}" height="${f(y1-y0+9)}" fill="#fff" stroke="#000" stroke-width="${ghost?.8:1.6}"/>`;
-  parts+=pins.map(([c,r,t])=>pad(c,r)+lab(c,r,t,sd,5.4)).join('');
-  if(sd==='r'){const nx=back?X(22)-16:X(22)+16,ny=(y0+y1)/2;parts+=T(nx,ny-3,name,back?'end':'start',9,800)+T(nx,ny+5,what,back?'end':'start',4.8,600)}
-  else{const nx=(x0+x1)/2;parts+=T(nx,Y(16)+31,name,'middle',9,800)+T(nx,Y(16)+38,what,'middle',4.8,600)}
+ for(const p of B.parts){
+  const b=p.body,[mx,my]=mid(b),pins=(sz)=>p.pins.map(([c,r,n,net,sd])=>pad(c,r)+(n?lab(c,r,n,sd,sz):'')).join('');
+  if(p.kind==='esp'){
+   parts+=box(b,`<rect x="${f(mx-14)}" y="${f(Y(b[1])-7)}" width="28" height="12" fill="#fff" stroke="#000" stroke-width="${sw}"/>`+T(mx,Y(b[1])-1.5,'USB','middle',5)+
+    (ghost?'':T(mx,Y(b[1])+6,'ESP32-C3 SuperMini','middle',5.4,800))+pins(5.2));
+  }else if(p.kind==='dip14'){
+   const pn={};for(const q of p.pins)pn[parseInt(q[2])]=q;
+   const nx=(X(pn[1][0])+X(pn[14][0]))/2,ny=(Y(pn[1][1])+Y(pn[14][1]))/2,horiz=Math.abs(nx-mx)>Math.abs(ny-my);
+   let notch;
+   if(horiz){const ex=nx<mx?Math.min(X(b[0]),X(b[2])):Math.max(X(b[0]),X(b[2]));notch=`<path d="M${f(ex)} ${f(my-4)}a4 4 0 0 ${nx<mx?1:0} 0 8" fill="#fff" stroke="#000" stroke-width="${sw}"/>`}
+   else{const ey=ny<my?Y(b[1]):Y(b[3]);notch=`<path d="M${f(mx-4)} ${f(ey)}a4 4 0 0 ${ny<my?0:1} 8 0" fill="#fff" stroke="#000" stroke-width="${sw}"/>`}
+   let inner=notch+(ghost?'':T(mx,my,'74AHCT125','middle',5,800));
+   for(const [c,r,n,net,sd] of p.pins){const [num,name]=n.split(' '),up=sd==='u';inner+=pad(c,r)+T(X(c),Y(r)+(up?6:-6),name,'middle',4.2,700)+T(X(c),Y(r)+(up?-5.2:5.4),num,'middle',4.2,600)}
+   parts+=box(b,inner);
+  }else if(p.kind==='resistor'){
+   parts+=box(b,'',1)+pins()+T(mx,Y(b[1])-4,'R1 330 Ω','middle',5);
+  }else if(p.kind==='elko'){
+   const rad=Math.abs(X(b[2])-X(b[0]))/2;
+   parts+=`<circle cx="${f(mx)}" cy="${f(my)}" r="${f(rad)}" fill="#fff" stroke="#000" stroke-width="${sw}"${ghost?' stroke-dasharray="3 2"':''}/>`+pins(9)+T(mx+(back?-8:8),my,'C1','middle',5.5,800);
+  }else if(p.kind==='ceramic'){
+   parts+=box(b,'',2)+pins()+`<text x="${f(mx)}" y="${f(my)}" transform="rotate(-90 ${f(mx)} ${f(my)})" text-anchor="middle" dominant-baseline="middle" font-size="4.4" font-weight="800">C2</text>`;
+  }else if(p.kind==='button'){
+   parts+=box(b,pins()+T(mx,my,'SW1','middle',6,800));
+  }else if(p.kind==='terminal'){
+   const x0=Math.min(X(b[0]),X(b[2])),x1=Math.max(X(b[0]),X(b[2]));
+   parts+=`<rect x="${f(x0)}" y="${f(Y(b[1]))}" width="${f(x1-x0)}" height="${f(Y(b[3])-Y(b[1]))}" fill="#fff" stroke="#000" stroke-width="${ghost?.8:1.6}"/>`+pins(5.4);
+   if(p.entry==='r'){const nx=back?x0-5:x1+5;parts+=T(nx,my-3,p.ref,back?'end':'start',9,800)+T(nx,my+5,WHAT[p.ref]||'',back?'end':'start',4.8,600)}
+   else parts+=T(mx,Y(b[3])+5,p.ref,'middle',9,800)+T(mx,Y(b[3])+12,WHAT[p.ref]||'','middle',4.8,600);
+  }
  }
- // wiring (solder side only)
+ // wiring (solder side only): 5 V thick solid, GND thick hollow, 3.3 V thick dashed, signals thin
  let w='';
  if(back){
-  for(const [a,b,net,heavy] of BUS){
-   const ln=(col,wd,dash)=>`<line x1="${f(X(a[0]))}" y1="${f(Y(a[1]))}" x2="${f(X(b[0]))}" y2="${f(Y(b[1]))}" stroke="${col}" stroke-width="${wd}" stroke-linecap="round"${dash?' stroke-dasharray="4 3"':''}/>`;
-   const wd=heavy?4.6:3.2;
-   w+=net==='GND'?ln('#000',wd)+ln('#fff',wd-2.2):net==='3V3'?ln('#000',wd,true):ln('#000',wd);
+  const pts=wr=>wr.pts.map(([c,r])=>`${f(X(c))},${f(Y(r))}`).join(' ');
+  const pl=(wr,col,wd,dash)=>`<polyline points="${pts(wr)}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"${dash?' stroke-dasharray="4 3"':''}/>`;
+  for(const wr of B.wires)if(wr.bare)w+=wr.net==='GND'?pl(wr,'#000',3.2)+pl(wr,'#fff',1):wr.net==='3V3'?pl(wr,'#000',3.2,true):pl(wr,'#000',3.2);
+  for(const wr of B.wires)if(!wr.bare){
+   const [a,z]=[wr.pts[0],wr.pts[wr.pts.length-1]];
+   w+=pl(wr,'#fff',2.6)+pl(wr,'#000',1.1)+`<circle cx="${f(X(a[0]))}" cy="${f(Y(a[1]))}" r="1.8"/><circle cx="${f(X(z[0]))}" cy="${f(Y(z[1]))}" r="1.8"/>`;
+   if(wr.label){let best=[wr.pts[0],wr.pts[1]],len=-1;for(let i=1;i<wr.pts.length;i++){const p0=wr.pts[i-1],p1=wr.pts[i],l=Math.abs(p0[0]-p1[0])+Math.abs(p0[1]-p1[1]);if(l>len){len=l;best=[p0,p1]}}
+    const mx=(X(best[0][0])+X(best[1][0]))/2,my=(Y(best[0][1])+Y(best[1][1]))/2;
+    w+=best[0][1]===best[1][1]?T(mx,my-3.5,wr.label,'middle',4.8,800):T(mx+3.5,my,wr.label,'middle',4.8,800).replace('<text ',`<text transform="rotate(-90 ${f(mx+3.5)} ${f(my)})" `)}
   }
-  for(const [a,b,bend,t] of JMP){
-   const x0=X(a[0]),y0=Y(a[1]),x1=X(b[0]),y1=Y(b[1]),bd=-bend,cx=(x0+x1)/2-(y1-y0)*bd,cy=(y0+y1)/2+(x1-x0)*bd;
-   w+=`<path d="M${f(x0)} ${f(y0)}Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}" fill="none" stroke="#000" stroke-width="1.2" stroke-linecap="round"/><circle cx="${f(x0)}" cy="${f(y0)}" r="1.8"/><circle cx="${f(x1)}" cy="${f(y1)}" r="1.8"/>`;
-   if(t)w+=T((x0+x1)/4+cx/2,(y0+y1)/4+cy/2-3,t,'middle',5,800);
-  }
-  w+=T(X(13.5),Y(0)-5,'5 V','middle',5.5,800)+T(X(6),Y(17)-5,'GND','middle',5.5,800)+T(X(6),Y(15)-5,'3.3 V','middle',5.5,800);
+  for(const [c,r] of B.crossings)w+=`<circle cx="${f(X(c))}" cy="${f(Y(r))}" r="4.2" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="2 1.5"/>`;
+  w+=T(X(15.5),Y(0)-5,'5 V','middle',5.5,800)+T(X(15.5),Y(17)+5.5,'GND','middle',5.5,800);
  }
  s+=back?`<g opacity=".55">${parts}</g>`+w+parts.replace(/<(rect|circle|path)[^>]*\/>/g,''):parts;
- el.setAttribute('viewBox',`${-2.5*U} ${-1.6*U} ${28*U} ${22.4*U}`);
+ el.setAttribute('viewBox',`${-4.5*U} ${-1.6*U} ${32*U} ${22.4*U}`);
  el.innerHTML=s;
 }
 draw(document.getElementById('front'),false);

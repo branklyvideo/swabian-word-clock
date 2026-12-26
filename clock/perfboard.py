@@ -209,7 +209,7 @@ def describe() -> str:
 
 
 # pages that draw the board from a copy of js_data() between /*BOARD*/ and /*END*/ (repo paths)
-PAGES: tuple[Path, ...] = (Path("docs/perfboard/assembly.html"),)
+PAGES: tuple[Path, ...] = (Path("docs/perfboard/assembly.html"), Path("docs/sticker/perfboard-sticker.html"))
 ROOT = Path(__file__).resolve().parents[1]
 
 

@@ -114,3 +114,16 @@ def test_guide_holes_exist():
     found = re.findall(r"column (\d+),? row (\d+)", steps)
     assert found, "the steps name no holes"
     assert [(c, r) for c, r in found if (int(c) - 1, int(r) - 1) not in used] == []
+
+
+def test_service_sticker_matches_board():
+    html = (ROOT / "docs" / "sticker" / "sticker.html").read_text(encoding="utf-8")
+    for part in PARTS:
+        if part.kind == "terminal":
+            pins = " · ".join(p.name for p in part.pins)
+            assert f'<td>{part.ref}</td><td class="pins">{pins}</td>' in html, part.ref
+    assert "<td>J3</td>" not in html
+    fw = firmware_pins()
+    for text in (f"LED data IO{fw['PIN_LED']}", f"SDA IO{fw['PIN_SDA']}", f"SCL IO{fw['PIN_SCL']}",
+                 f"DCF77 IO{fw['PIN_DCF']}", f"button IO{fw['PIN_BUTTON']}"):
+        assert text in html, text

@@ -39,11 +39,10 @@ svg{display:block}
     <div class="row">
       <div style="flex:1 1 auto">
         <table>
-          <tr><td>J1</td><td class="pins">5V · GND</td><td>power in, from both USB-C boards, each through a 1N5822</td></tr>
-          <tr><td>J3</td><td class="pins">5V · GND</td><td>LED runners: 5 V left, GND right</td></tr>
-          <tr><td>J2</td><td class="pins">DATA · GND · 5V</td><td>LED data to row 1 at the top left; 5V unused</td></tr>
-          <tr><td>J5</td><td class="pins">VCC · GND · SCL · SDA</td><td>BH1750 light sensor, top wall, 3.3 V</td></tr>
-          <tr><td>J6</td><td class="pins">VCC · GND · SCL · SDA</td><td>DS3231 clock, 3.3 V</td></tr>
+          <tr><td>J1</td><td class="pins">5V · GND</td><td>power: both USB-C boards (each via a 1N5822) and the LED runners, two wires per screw</td></tr>
+          <tr><td>J2</td><td class="pins">DATA · GND</td><td>LED data to row 1 at the top left</td></tr>
+          <tr><td>J5</td><td class="pins">SDA · SCL · GND · VCC</td><td>BH1750 light sensor, top wall, 3.3 V</td></tr>
+          <tr><td>J6</td><td class="pins">SCL · SDA · GND · VCC</td><td>DS3231 clock, 3.3 V</td></tr>
           <tr><td>J4</td><td class="pins">VDD · G · T · P</td><td>DCF77 receiver, 3.3 V only</td></tr>
         </table>
       </div>
@@ -64,7 +63,7 @@ svg{display:block}
         <div style="font-size:6.5pt;line-height:1.15">Data in at row 1, top left. Rows snake down; the 4 corner dots (on the back) come last: 230 + 4 LEDs.</div>
       </div>
     </div>
-    <div class="box"><span class="k">ESP32-C3:</span> LED data IO5 → 74AHCT125 → 330 Ω · SDA IO6 · SCL IO7 · DCF77 IO3 · button IO10 · DS3231 holds UTC</div>
+    <div class="box"><span class="k">ESP32-C3:</span> LED data IO4 → 74AHCT125 → 330 Ω · SDA IO6 · SCL IO7 · DCF77 IO0 · button IO1 · DS3231 holds UTC</div>
   </div>
 
   <div class="cut"><span>cut here</span></div>
