@@ -148,7 +148,7 @@ WIRES: tuple[Wire, ...] = (
     _w("GND", True, 5, (2, 17), (23, 17), label="GND"),
     _w("GND", True, 5, (23, 4), (23, 17)),                  # J1 GND, down the right edge
     _w("GND", True, 5, (10, 8), (23, 8)),                   # the GND line under the level shifter, J2 GND on it
-    _w("GND", True, 5, (19, 2), (19, 8)),                   # C1 −
+    _w("GND", True, 5, (19, 2), (19, 4), (23, 4)),          # C1 −, straight to J1 GND
     _w("GND", True, 5, (8, 4), (6, 4), (6, 17)),            # the ESP's GND, under it, through J6 GND
     _w("GND", True, 5, (2, 16), (2, 17)),                   # J5 GND
     _w("GND", True, 5, (9, 16), (9, 17)),                   # J4 G

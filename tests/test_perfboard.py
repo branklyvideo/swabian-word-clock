@@ -84,6 +84,8 @@ def test_injection_texts():
     assert f"jumper IO{inject} to IO{dcf}" in app
     checklist = (ROOT / "docs" / "firmware-bench-checklist.md").read_text(encoding="utf-8")
     assert f"from IO{inject} to IO{dcf}" in checklist
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"on IO{inject} (jumper IO{inject} to IO{dcf})" in readme
 
 
 def test_describe_is_one_based():
@@ -137,3 +139,42 @@ def test_cover_page_board():
     assert data["board"]["terminals"] == want
     assert "J3" not in data["board"]["terminals"]
     assert {row[0] for row in data["board"]["parts"]} == {p.ref for p in PARTS}
+
+
+def guide_step(n):
+    html = (ROOT / "docs" / "perfboard" / "assembly.html").read_text(encoding="utf-8")
+    start = html.index(f'<li id="st-{n}"')
+    nxt = html.find(f'<li id="st-{n + 1}"', start)
+    return html[start:nxt if nxt > 0 else html.index("</ol>", start)]
+
+
+def test_guide_checks_signals_for_shorts():
+    # the bare power lines run one hole from most signal pads: the meter step must look for bridges
+    fw = firmware_pins()
+    nine = guide_step(9)
+    line = next(li for li in nine.split("<li>") if "No beep from" in li and "to GND, 3.3 V or 5 V" in li)
+    for k in ("PIN_LED", "PIN_DCF", "PIN_BUTTON", "PIN_SDA", "PIN_SCL"):
+        assert f"IO{fw[k]}" in line, k
+    assert "socket pins 2 and 3" in line and "J2 DATA" in line
+    assert "at its ends, at its corners" in guide_step(5)
+    assert "dry fit" in guide_step(4)
+
+
+def test_c1_returns_to_j1_directly():
+    # the bulk capacitor sits at J1: its GND leg should reach J1 GND along a short bare path, not around the board
+    from collections import deque
+    from clock.perfboard_check import path
+    holes = set()
+    for w in WIRES:
+        if w.bare and w.net == "GND":
+            holes |= set(path(w))
+    start = next(p.hole for p in PART["C1"].pins if p.net == "GND")
+    goal = next(p.hole for p in PART["J1"].pins if p.net == "GND")
+    dist, todo = {start: 0}, deque([start])
+    while todo:
+        c, r = h = todo.popleft()
+        for n in ((c + 1, r), (c - 1, r), (c, r + 1), (c, r - 1)):
+            if n in holes and n not in dist:
+                dist[n] = dist[h] + 1
+                todo.append(n)
+    assert dist.get(goal, 99) <= 8

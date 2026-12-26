@@ -30,7 +30,7 @@
 **Bench guides and stickers** (all in the repo, linked from the README)
 | What | Source | Print | Page |
 |---|---|---|---|
-| Perfboard guide (steps, drawing, terminal wiring diagrams) | `docs/perfboard/assembly.html` (`python -m clock.perfboard write`) | `assembly.pdf` (6 p.) | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d (public) |
+| Perfboard guide (steps, drawing, terminal wiring diagrams) | `docs/perfboard/assembly.html` (`python -m clock.perfboard write`) | `assembly.pdf` (7 p.) | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d (public) |
 | LED plate guide | `docs/ledplate/assembly.html` (`plate_data.py`) | `assembly.pdf` (5 p.) | https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT |
 | Cover guide | `docs/cover/assembly.html` (`cover_data.py`) | `assembly.pdf` (4 p.) | https://claude.ai/artifact/D9Hcu1zSprhnHMAf6E1YVs |
 | Service stickers (terminals, service notes) | `docs/sticker/sticker.html` | `sticker.pdf` (4 x 6 in, black only, cut in half) | |
@@ -91,7 +91,7 @@ The first perfboard layout had the SuperMini's pin columns mirrored: its labels 
 | https://claude.ai/artifact/PTRoDBDJFNJEZxDM4DFZeR | **Wiring options.** The left panel is a single power line on one side; the right panel feeds both ends. **The final choice is neither exactly:** see "Power wiring" below. Source: `docs/experiments/render3d/wiring.html`. |
 | https://claude.ai/artifact/KUgqvMKUu6s7yyo4iyJReF | Measuring sheet for the USB-C board. Done. |
 | https://claude.ai/artifact/D9Hcu1zSprhnHMAf6E1YVs | **Cover assembly**: 10 steps (print and check, diodes, back USB-C board, perfboard with USB to the top and J1, J2 at the right, DS3231 spot above the perfboard, J1 power from both boards, cables to the plate, label, closing, hanging or standing). Source: `docs/cover/assembly.html`; `docs/cover/cover_data.py` refreshes its data. |
-| https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT | **LED plate assembly**: 11 steps (cut list, leads, data jumpers, runners and taps, corner dots, first light, seal, mounting) with a plate drawing from the generator's data. Source: `docs/ledplate/assembly.html`; `docs/ledplate/plate_data.py` refreshes its data. J2's 5 V wire stays unused there: the runners feed every row. |
+| https://claude.ai/artifact/SdgQYuT5VNZm2haWHfjknT | **LED plate assembly**: 11 steps (cut list, leads, data jumpers, runners and taps, corner dots, first light, seal, mounting) with a plate drawing from the generator's data. Source: `docs/ledplate/assembly.html`; `docs/ledplate/plate_data.py` refreshes its data. J2 carries only DATA and GND: the runners feed every row. |
 | https://claude.ai/artifact/DCYmWKjTssibzKWFHL7m5d | **Perfboard assembly**: 12 steps with a drawing that highlights each step and flips to the solder side. All wiring goes on the solder side (the header pins fill their holes). Source: `docs/perfboard/assembly.html`. The setup button is optional (restart and factory reset only). |
 
 ## Print status (2026-12-15)

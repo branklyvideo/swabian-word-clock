@@ -316,7 +316,7 @@ the library `Adafruit NeoPixel` 1.15.5.
 
 Build options: `--hwtest` (hardware test: LED walk, rows, white, words and dots, plus a serial report of the
 perfboard), `--dev-cap` (LEDs capped at 0.4 A, for USB power from a PC), `--soak` (LED glitch test),
-`--crash-test` (rollback test), `--dcf-inject` (DCF77 test signal on IO4), `--test-piece` (the 12-LED
+`--crash-test` (rollback test), `--dcf-inject` (DCF77 test signal on IO3 (jumper IO3 to IO0)), `--test-piece` (the 12-LED
 test piece; local only, never released).
 
 What it does:

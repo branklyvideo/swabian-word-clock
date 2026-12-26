@@ -71,12 +71,12 @@ def label(x, y, t, size=9, color="white", weight="bold", z=4, **kw):
     ax.text(x, y, t, ha="center", va="center", fontsize=size, color=color, fontweight=weight, zorder=z, **kw)
 
 
-def pad(p, color="#222", size=7.5):
+def pad(p, color="#222", size=7.5, side=None):
     x, y = P(*p.hole)
     ax.add_patch(Circle((x, y), 0.26, fc="#d9d9d9", ec="#555", lw=1, zorder=5))
     if p.name:
         off = {"r": (0.45, 0, "left"), "l": (-0.45, 0, "right"), "d": (0, -0.75, "center"),
-               "u": (0, 0.55, "center")}[p.side]
+               "u": (0, 0.55, "center")}[side or p.side]
         ax.text(x + off[0], y + off[1], p.name, ha=off[2], va="center", fontsize=size, color=color, zorder=8,
                 fontweight="bold")
 
@@ -134,8 +134,11 @@ for part in PARTS:
             pad(p)
     elif part.kind == "terminal":
         box(part.body, "#2f7d5a", "#1d4f39", 0.75, rounding=0.15)
-        for p in part.pins:
-            pad(p, "#111", 7.5)
+        for p in part.pins:   # the wire openings, on the edge the terminal faces
+            c, r = p.hole
+            ax.add_patch(Rectangle((bc1 - 0.2, -r - 0.25), 0.4, 0.5, fc="#111", zorder=4) if part.entry == "r" else
+                         Rectangle((c - 0.25, -br1 - 0.2), 0.5, 0.4, fc="#111", zorder=4))
+            pad(p, "#111", 7.5, "l" if part.entry == "r" else None)   # labels clear of the openings
         tx, ty = ((bc1 + 0.9, cy) if part.entry == "r" else (cx, -br1 - 0.9))
         label(tx, ty, part.ref, 11, "#111")
 
@@ -143,7 +146,6 @@ ax.text((c0 + c1) / 2, -r0 + 1.6, "Perfboard 7 × 5 cm (24 × 18 holes), compone
         fontweight="bold")
 
 # ---- legend / notes ----
-pins = {v: k for k, v in firmware_pins().items()}
 io = {net: f"IO{gpio}" for gpio, net in ((firmware_pins()[k], n) for n, k in
                                          (("LED", "PIN_LED"), ("SDA", "PIN_SDA"), ("SCL", "PIN_SCL"),
                                           ("DCF", "PIN_DCF"), ("BTN", "PIN_BUTTON")))}
